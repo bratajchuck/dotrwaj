@@ -186,7 +186,9 @@
 
   .fc-block{border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;}
   .fc-block:last-child{border-bottom:none; margin-bottom:0; padding-bottom:0;}
-  .fc-row1{display:grid; grid-template-columns:1fr 90px 32px; gap:8px; align-items:center; margin-bottom:8px;}
+  .fc-row1{display:grid; grid-template-columns:minmax(0,1fr) 90px 32px; gap:8px; align-items:center; margin-bottom:8px;}
+  .fc-row1 input{width:100%; min-width:0;}
+  .add-row input, .add-row button{min-width:0;}
   .fc-row1 input{padding:9px 10px; font-size:13.5px;}
   .fc-row2{display:flex; gap:8px; align-items:center;}
   .fc-row2 .pill-toggle{flex:none; width:150px;}
@@ -2298,6 +2300,7 @@
       var amt = parseFloat(document.getElementById('new-fc-amt').value)||0;
       var day = parseInt(document.getElementById('new-fc-day').value,10)||1;
       if(name){ d.fixedCosts.push({id:uid(), name:name, amount:amt, dueDay:day}); renderSettingsForm(cfg); }
+      else { showToast('Wpisz nazwę rachunku (np. Czynsz), potem kwotę i dzień płatności, i dopiero naciśnij plus.'); document.getElementById('new-fc-name').focus(); }
     };
     app.querySelectorAll('[data-rm-fc]').forEach(function(b){
       b.onclick = function(){ d.fixedCosts.splice(Number(b.getAttribute('data-rm-fc')),1); renderSettingsForm(cfg); };
