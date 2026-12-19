@@ -184,6 +184,10 @@
   .fixed-row .amt{font-size:14.5px; font-weight:600;}
   .link-toggle{display:block; width:100%; text-align:left; background:none; border:none; color:var(--accent); font-size:12.5px; padding:8px 2px 2px; font-weight:600;}
 
+  .acc-edit-row{display:grid; grid-template-columns:minmax(0,1fr) 110px 32px; gap:8px; align-items:center; margin-bottom:8px;}
+  .acc-edit-row input{width:100%; min-width:0; padding:9px 10px; font-size:13.5px;}
+  .acc-edit-name{font-weight:600; font-size:14px; overflow-wrap:anywhere;}
+  .acc-edit-tag{display:block; font-weight:400; font-size:11.5px; color:var(--muted);}
   .fc-block{border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;}
   .fc-block:last-child{border-bottom:none; margin-bottom:0; padding-bottom:0;}
   .fc-row1{display:grid; grid-template-columns:minmax(0,1fr) 90px 32px; gap:8px; align-items:center; margin-bottom:8px;}
@@ -498,7 +502,7 @@
     {name:'Transport', items:['Paliwo','Parkowanie i opłaty','Serwisowanie']},
     {name:'Wygląd i zdrowie', items:['Zdrowie','Kosmetyki','Fryzjer','Ciuchy']},
     {name:'Rozrywka i hobby', items:['Rozrywka','Piwko 0/napoje','Używki','Podróże','Pasja','Foto Video','Kursy','Rozwoj','Sport','Elektronika']},
-    {name:'Inne', items:['Prezenty','Inne','Pożyczka']}
+    {name:'Inne', items:['Prezenty','Inne','Pożyczka','Podatki']}
   ];
   var DEFAULT_INCOME_CATEGORIES = ['Wynagrodzenie','Prezenty','Inne'];
 
@@ -1537,10 +1541,12 @@
       }).join('');
       body += '<div class="field"><label>Kategoria</label><div class="cat-chooser" id="f-cats">'+incBtns+'</div></div>';
       body += '<div class="field"><label>Na konto</label><select id="f-to-account">'+accOptsTo+'</select></div>';
-      // kwota z faktury: od niej Dotrwaj sam dopisze wydatek Ryczalt 8,5% (kategoria Podatki)
+      // kwota z faktury: od niej Dotrwaj sam dopisze wydatek Podatek X% (kategoria Podatki); pole tylko gdy ustawiony procent
       var invVal = (!draft && editing && editing.type===type && editing.invoiceAmount>0) ? editing.invoiceAmount : '';
-      body += '<div class="field"><label>W tym z faktury (zł)</label><input id="f-invoice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="'+invVal+'">'+
-        '<div class="hint" style="display:block;margin-top:6px;font-size:14px;color:var(--muted);">Od tej kwoty dopiszę wydatek Ryczałt 8,5% (Podatki). Puste = bez faktury.</div></div>';
+      if(taxRateOf(s) > 0){
+        body += '<div class="field"><label>W tym z faktury (z\u0142)</label><input id="f-invoice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="'+invVal+'">'+
+          '<div class="hint" style="display:block;margin-top:6px;font-size:14px;color:var(--muted);">Od tej kwoty dopisz\u0119 wydatek Podatek '+fmtRate(taxRateOf(s))+'% (Podatki). Puste = bez faktury.</div></div>';
+      }
     } else {
       body += '<div class="field"><label>Z konta</label><select id="f-account">'+accOptsFrom+'</select></div>';
       body += '<div class="field"><label>Na konto</label><select id="f-to-account">'+accOptsTo+'</select></div>';
@@ -1999,7 +2005,8 @@
   // Wydatek Ryczalt 8,5% powiazany z wplywem (id 'tax-'+id wplywu). Bez faktury: wydatek znika.
   function syncInvoiceTax(incId, inc){
     var taxId = 'tax-'+incId;
-    var inv = (inc && inc.type==='wpływ') ? (Number(inc.invoiceAmount)||0) : 0;
+    var rate = taxRateOf(state.settings);
+    var inv = (inc && inc.type==='wpływ' && rate > 0) ? (Number(inc.invoiceAmount)||0) : 0;
     var old = state.transactions.filter(function(t){ return t.id===taxId; })[0];
     if(inv > 0){
       // wydatek w dniu wplywu = przelew na subkonto podatkowe; w notatce termin zaplaty do US (20. nast. miesiaca)
@@ -2007,9 +2014,9 @@
       var dueDate = toISODate(new Date(incD.getFullYear(), incD.getMonth()+1, 20));
       var taxDate = inc.date || toISODate(new Date());
       var acc = inc.toAccount || 'Karta';
-      var tp = { type:'wydatek', amount:Math.round(Math.round(inv)*0.085), category:'Podatki', account:acc,
+      var tp = { type:'wydatek', amount:Math.round(Math.round(inv)*rate/100), category:'Podatki', account:acc,
         method: acc==='Got\u00f3wka w portfelu' ? 'got\u00f3wka' : 'karta', date:taxDate,
-        note:'Rycza\u0142t 8,5% od faktury '+fmtPLN(inv)+', p\u0142atny do '+dueDate.slice(8,10)+'.'+dueDate.slice(5,7), ts:(old && old.ts) || ((inc.ts||Date.now())+1), offBudget:false, taxFor:incId };
+        note:'Podatek '+fmtRate(rate)+'% od faktury '+fmtPLN(inv)+', p\u0142atny do '+dueDate.slice(8,10)+'.'+dueDate.slice(5,7), ts:(old && old.ts) || ((inc.ts||Date.now())+1), offBudget:false, taxFor:incId };
       state.transactions = [Object.assign({id:taxId}, tp)].concat(state.transactions.filter(function(t){ return t.id!==taxId; }));
       db.collection('transactions').doc(taxId).set(tp).catch(function(){ showToast('Nie udało się zapisać ryczałtu.'); });
     } else if(old){
@@ -2157,6 +2164,8 @@
     html += '<input id="s-budget" type="hidden" value="'+(pl?pl.budget:d.budget)+'">'+
       '<div class="hint" style="display:block;margin-bottom:12px;color:var(--muted);font-size:12.5px;">Budżet liczy się sam: wypłata minus rachunki stałe minus bufor. Wpisz wypłatę przez plus, a aplikacja policzy, ile możesz wydać do następnej.</div>';
     html += '<div class="field"><label>Bufor bezpieczeństwa</label><input class="mono" id="s-buffer" type="number" inputmode="decimal" step="1" min="0" value="'+(pl?pl.buffer:d.buffer)+'"></div>';
+    html += '<div class="field"><label>Podatek od faktur (%)</label><input class="mono" id="s-taxrate" type="text" inputmode="decimal" value="'+(taxRateOf(state.settings)>0 ? fmtRate(taxRateOf(state.settings)) : '')+'" placeholder="np. 8,5">'+
+      '<div class="hint" style="display:block;margin-top:6px;color:var(--muted);font-size:12.5px;">Tylko je\u015bli wystawiasz faktury: przy wp\u0142ywie wpiszesz kwot\u0119 z faktury, a aplikacja sama odliczy tyle procent jako podatek (np. rycza\u0142t 8,5 albo 12, liniowy 19). Puste = nie wystawiam faktur.</div></div>';
     html += '<div class="field"><label>Dzień wypłaty (dzień miesiąca)</label><input class="mono" id="s-payday" type="number" min="1" max="31" value="'+d.paydayDay+'"></div>';
     html += '</div>';
 
@@ -2217,6 +2226,7 @@
     html += '</div><div class="add-row"><input id="new-fc-name" placeholder="np. Czynsz" style="flex:2"><input id="new-fc-amt" class="mono" type="number" placeholder="Kwota" style="flex:1"><input id="new-fc-day" class="mono" type="number" min="1" max="31" placeholder="Dzień" style="flex:1"><button id="add-fc">+</button></div>'+
       '<div class="hint" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;">Nowa pozycja startuje jako "co miesiąc" — typ i interwał zmienisz poniżej po dodaniu.</div></div>';
 
+    html += accountsCardHtml(cfg.isSetup);
     html += '<button class="btn" id="btn-save-settings">'+esc(cfg.saveLabel)+'</button>';
     if(!cfg.isSetup){
       html += '<div class="card"><div class="section-title" style="margin-bottom:6px;"><h2>Kopia zapasowa</h2></div>'+
@@ -2373,7 +2383,9 @@
       var categoryLimits = {};
       Object.keys(d.categoryLimits||{}).forEach(function(k){ if(allCats.indexOf(k)!==-1 && d.categoryLimits[k]>0) categoryLimits[k] = d.categoryLimits[k]; });
       var planOps = [];
-      var payload = { paydayDay:paydayDay, categories:categories, incomeCategories:incomeCategories, fixedCosts:fixedCosts, setupDone:true };
+      var trEl = document.getElementById('s-taxrate');
+      var taxRate = trEl ? Math.min(100, Math.max(0, parseFloat(String(trEl.value||'').replace(',', '.'))||0)) : 0;
+      var payload = { paydayDay:paydayDay, categories:categories, incomeCategories:incomeCategories, fixedCosts:fixedCosts, setupDone:true, invoiceTaxRate:taxRate };
       if(cfg.isSetup){ payload.budget = budget; payload.buffer = buffer; payload.categoryLimits = categoryLimits; }
       else if(d.plans){
         d.planKeys.forEach(function(k){
@@ -2770,6 +2782,68 @@
     else if(act === 'later'){ state.backupBannerHidden = true; renderDashboard(); }
   });
 
+
+
+  // ---------- podatek od faktur (procent wybiera widz) ----------
+  function taxRateOf(s){ return Number(s && s.invoiceTaxRate) || 0; }
+  function fmtRate(r){ return String(Math.round(r*100)/100).replace('.', ','); }
+
+  // ---------- konta: dodawanie, saldo startowe, usuwanie ----------
+  var FIXED_ACCOUNTS = ['Karta', 'Got\u00f3wka w portfelu'];
+  function accountRowHtml(a, bal){
+    var fixed = FIXED_ACCOUNTS.indexOf(a.name) !== -1;
+    return '<div class="acc-edit-row" data-acc-row="'+esc(a.id)+'">'+
+      '<div class="acc-edit-name">'+esc(a.name)+(fixed ? '' : '<span class="acc-edit-tag">poza codziennym bud\u017cetem</span>')+'</div>'+
+      '<input class="mono" data-accbal-id="'+esc(a.id)+'" type="text" inputmode="decimal" value="'+String(Math.round(bal*100)/100).replace('.', ',')+'" aria-label="Ile masz teraz na: '+esc(a.name)+'">'+
+      (fixed ? '<span></span>' : '<button class="rm" type="button" data-accdel-id="'+esc(a.id)+'" aria-label="Usu\u0144 konto">'+ICON.trash+'</button>')+
+    '</div>';
+  }
+  function accountsCardHtml(isSetup){
+    var bals = computeAccountBalances(state.accounts || [], state.transactions || []);
+    var rows = bals.map(function(a){ return accountRowHtml(a, a.balance); }).join('');
+    return '<div class="card"><div class="section-title" style="margin-bottom:6px;"><h2>Konta</h2></div>'+
+      '<div class="hint" style="display:block;margin-bottom:10px;color:var(--muted);font-size:12.5px;">'+
+        (isSetup ? 'Wpisz, ile masz teraz na karcie i w portfelu, \u017ceby aplikacja wiedzia\u0142a, od czego startujesz. ' : 'Zmie\u0144 kwot\u0119, je\u015bli stan w aplikacji nie zgadza si\u0119 z bankiem. ')+
+        'Karta i got\u00f3wka licz\u0105 si\u0119 do pieni\u0119dzy na co dzie\u0144. Dodatkowe konta (np. oszcz\u0119dno\u015bciowe) widzisz w zak\u0142adce Konta, ale nie wliczaj\u0105 si\u0119 do kwoty na Starcie.</div>'+
+      '<div id="acc-list">'+rows+'</div>'+
+      '<div class="add-row"><input id="new-acc-name" placeholder="Nowe konto, np. Oszcz\u0119dno\u015bci"><input id="new-acc-bal" class="mono" type="text" inputmode="decimal" placeholder="Ile masz" style="max-width:110px"><button id="add-acc" type="button">+</button></div>'+
+    '</div>';
+  }
+  function parseMoney(v){ var n = parseFloat(String(v||'').replace(/\s/g,'').replace(',', '.')); return isNaN(n) ? null : Math.round(n*100)/100; }
+  document.addEventListener('change', function(e){
+    var el = e.target; if(!el || !el.getAttribute) return;
+    var id = el.getAttribute('data-accbal-id'); if(!id) return;
+    var val = parseMoney(el.value);
+    if(val == null){ showToast('Wpisz kwot\u0119, np. 1250,50.'); return; }
+    // nowe saldo liczy sie od teraz: wczesniejsze wpisy nie zmieniaja go wstecz
+    db.collection('accounts').doc(id).update({ opening:val, asOf:Date.now() }).then(function(){ showToast('Zapisano stan konta.'); });
+  });
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-accdel-id], #add-acc') : null;
+    if(!t) return;
+    if(t.id === 'add-acc'){
+      var nmEl = document.getElementById('new-acc-name'), blEl = document.getElementById('new-acc-bal');
+      var nm = (nmEl.value||'').trim(), bal = parseMoney(blEl.value) || 0;
+      if(!nm){ showToast('Wpisz nazw\u0119 konta, np. Oszcz\u0119dno\u015bci.'); nmEl.focus(); return; }
+      if((state.accounts||[]).some(function(a){ return (a.name||'').toLowerCase() === nm.toLowerCase(); })){ showToast('Takie konto ju\u017c jest.'); return; }
+      var order = (state.accounts||[]).reduce(function(m,a){ return Math.max(m, a.order||0); }, 0) + 1;
+      var id = 'a' + Date.now().toString(36);
+      var doc = { name:nm, group:'Inne konta', order:order, opening:bal, asOf:Date.now() };
+      db.collection('accounts').doc(id).set(doc).then(function(){
+        var list = document.getElementById('acc-list');
+        if(list) list.insertAdjacentHTML('beforeend', accountRowHtml(Object.assign({ id:id }, doc), bal));
+        nmEl.value = ''; blEl.value = '';
+      });
+      return;
+    }
+    var did = t.getAttribute('data-accdel-id');
+    var acc = (state.accounts||[]).filter(function(a){ return a.id === did; })[0];
+    if(!acc) return;
+    if(!window.confirm('Usun\u0105\u0107 konto \u201e'+acc.name+'\u201d? Wpisy zostan\u0105 w historii.')) return;
+    db.collection('accounts').doc(did).delete().then(function(){
+      var row = document.querySelector('[data-acc-row="'+did+'"]'); if(row) row.remove();
+    });
+  });
 
   // ---------- boot ----------
   async function boot(){
