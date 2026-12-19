@@ -1,5 +1,2812 @@
-<!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Dotrwaj</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 system-ui,sans-serif;background:#EEF1EE;color:#16211D;text-align:center;padding:24px}h1{font-size:40px;margin:0 0 8px;color:#2F6F5E}</style>
-</head><body><main><h1>Dotrwaj</h1><p>Aplikacja do budzetu od wyplaty do wyplaty.<br>Juz wkrotce.</p></main></body></html>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF1EE; --surface:#FFFFFF; --surface-2:#E4E9E3; --border:#D5DCD3;
+    --ink:#16211D; --ink-soft:#4B5850; --muted:#78857D;
+    --accent:#2F6F5E; --accent-soft:#E2EFE9; --accent-ink:#1B4438;
+    --good:#2F8F5B; --good-soft:#E3F3E8;
+    --warn:#B9791F; --warn-soft:#FBEFD9;
+    --danger:#C6483A; --danger-soft:#F8E2DE;
+    --radius:16px; --radius-sm:10px;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#10160F; --surface:#1A2119; --surface-2:#212B1F; --border:#2C3830;
+      --ink:#E9EFE9; --ink-soft:#C1CCC3; --muted:#8B978E;
+      --accent:#57B79B; --accent-soft:#1D3931; --accent-ink:#9EE0C8;
+      --good:#54C085; --good-soft:#1B3626;
+      --warn:#E0AC4E; --warn-soft:#3B2E13;
+      --danger:#E37D6E; --danger-soft:#3D211C;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#10160F; --surface:#1A2119; --surface-2:#212B1F; --border:#2C3830;
+    --ink:#E9EFE9; --ink-soft:#C1CCC3; --muted:#8B978E;
+    --accent:#57B79B; --accent-soft:#1D3931; --accent-ink:#9EE0C8;
+    --good:#54C085; --good-soft:#1B3626;
+    --warn:#E0AC4E; --warn-soft:#3B2E13;
+    --danger:#E37D6E; --danger-soft:#3D211C;
+  }
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Karla',system-ui,sans-serif;
+    padding:0 16px 96px; margin:0;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Fraunces',Georgia,serif; font-weight:600; margin:0; text-wrap:balance;}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums;}
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  .topbar{
+    position:sticky; top:env(safe-area-inset-top,0px); z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 0 10px; background:var(--bg);
+  }
+  .topbar .brand{display:flex; align-items:baseline; gap:8px;}
+  .topbar h1{font-size:22px; letter-spacing:-0.01em;}
+  .topbar .tag{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em;}
+  .icon-btn{
+    width:38px; height:38px; border-radius:999px; border:1px solid var(--border);
+    background:var(--surface); display:flex; align-items:center; justify-content:center;
+    color:var(--ink-soft); flex:none;
+  }
+  .icon-btn svg{width:18px; height:18px;}
+  main{max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:14px;}
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px;
+  }
+  .card-accounts{
+    background:var(--accent-soft); border:1.5px solid var(--accent);
+  }
+  .card-accounts .row{border-bottom-color:color-mix(in srgb, var(--accent) 22%, transparent);}
+  .hero{padding:20px;}
+  .hero .label{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted);}
+  .hero .amount{font-size:44px; font-weight:600; line-height:1.05; margin-top:2px;}
+  .hero .sub{font-size:14px; color:var(--ink-soft); margin-top:6px;}
+  .status-good .amount{color:var(--good);}
+  .status-warn .amount{color:var(--warn);}
+  .status-danger .amount{color:var(--danger);}
+
+  .gauge-track{
+    position:relative; height:14px; border-radius:999px; background:var(--surface-2);
+    margin-top:16px; overflow:hidden; border:1px solid var(--border);
+  }
+  .gauge-fill{height:100%; border-radius:999px; transition:width .4s ease;}
+  .gauge-fill.good{background:var(--good);}
+  .gauge-fill.warn{background:var(--warn);}
+  .gauge-fill.danger{background:var(--danger);}
+  .gauge-marker{
+    position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink);
+    opacity:.35;
+  }
+  .gauge-legend{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:6px;}
+
+  .stat-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;}
+  .stat-tile{background:var(--surface-2); border-radius:var(--radius-sm); padding:10px 12px;}
+  .stat-tile .k{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+  .stat-tile .v{font-size:20px; font-weight:600; margin-top:2px;}
+
+  .off-budget{display:flex; gap:10px; align-items:flex-start; margin:2px 0 14px; padding:10px 12px; background:var(--surface-2); border-radius:var(--radius-sm); font-size:14px; cursor:pointer;}
+  .off-budget input{width:20px; height:20px; margin-top:1px; flex:none; accent-color:var(--accent);}
+  .off-budget small{display:block; font-size:12px; color:var(--muted); margin-top:2px; line-height:1.35;}
+  .lim-row{padding:9px 0; border-bottom:1px solid var(--border); cursor:pointer;}
+  .lim-row:last-child{border-bottom:none;}
+  .lim-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:14px;}
+  .lim-top .nums{font-size:13px; color:var(--ink-soft); white-space:nowrap;}
+  .lim-top .nums.over{color:var(--danger); font-weight:600;}
+  .lim-bar{height:7px; border-radius:999px; background:var(--surface-2); margin-top:6px; overflow:hidden;}
+  .lim-bar > div{height:100%; border-radius:999px;}
+  .lim-due{font-size:11.5px; color:var(--muted); margin-top:4px;}
+  .lim-bar .good{background:var(--good);} .lim-bar .warn{background:var(--warn);} .lim-bar .danger{background:var(--danger);}
+  .badge-off{font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:1px 6px; margin-left:6px; white-space:nowrap;}
+  .filter-chip{display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--accent-soft); color:var(--accent-ink); border-radius:var(--radius-sm); padding:8px 12px; font-size:13px; margin:6px 0;}
+  .filter-chip button{background:none; border:none; color:inherit; font-weight:600; font-size:13px;}
+  .lim-edit{display:flex; gap:10px; align-items:center; margin-bottom:8px;}
+  .lim-edit label{flex:1; font-size:14px;}
+  .lim-edit input{width:110px; text-align:right;}
+  .banner{
+    display:flex; gap:10px; align-items:flex-start; padding:14px 16px; border-radius:var(--radius-sm);
+    font-size:14px; line-height:1.4;
+  }
+  .banner.warn{background:var(--warn-soft); color:var(--warn); border:1px solid color-mix(in srgb, var(--warn) 35%, transparent);}
+  .banner.danger{background:var(--danger-soft); color:var(--danger); border:1px solid color-mix(in srgb, var(--danger) 35%, transparent);}
+  .fc-row{display:flex; justify-content:space-between; gap:12px; font-size:14px; margin:7px 0;}
+  .fc-row .n{color:var(--muted);}
+  .fc-row.sum{font-weight:700; border-top:1px solid color-mix(in srgb, var(--muted) 30%, transparent); padding-top:9px; margin-top:9px;}
+  .fc-row.sum .n{color:inherit;}
+  .fc-neg{color:var(--danger);} .fc-pos{color:var(--good);}
+  .banner svg{width:18px; height:18px; flex:none; margin-top:1px;}
+  .banner .close{margin-left:auto; background:none; border:none; color:inherit; opacity:.6; flex:none;}
+
+  .section-title{display:flex; align-items:baseline; justify-content:space-between; margin:2px 2px 0;}
+  .section-title h2{font-size:16px;}
+  .section-title .hint{font-size:12px; color:var(--muted);}
+  .card-accounts .section-title h2{color:var(--accent-ink);}
+
+  .acc-group-title{display:flex; justify-content:space-between; font-size:11px; color:var(--accent-ink); opacity:.75; text-transform:uppercase; letter-spacing:.06em; margin:12px 2px 4px;}
+  .acc-group-title:first-of-type{margin-top:8px;}
+
+  .pred-scroll{display:flex; gap:10px; overflow-x:auto; padding:2px 2px 6px; margin:0 -2px; scrollbar-width:none;}
+  .pred-scroll::-webkit-scrollbar{display:none;}
+  .pred-card{
+    flex:0 0 auto; width:168px; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:12px; border-left:3px solid var(--accent);
+  }
+  .pred-card.danger{border-left-color:var(--danger);}
+  .pred-card .cat{font-weight:600; font-size:14px;}
+  .pred-card .freq{font-size:12px; color:var(--muted); margin-top:3px;}
+  .pred-card .amt{font-size:15px; margin-top:8px;}
+  .pred-card .when{font-size:12px; margin-top:2px;}
+  .pred-card.danger .when{color:var(--danger); font-weight:600;}
+
+  .list{display:flex; flex-direction:column;}
+  .row{
+    display:flex; align-items:center; gap:12px; padding:11px 2px;
+    border-bottom:1px solid var(--border);
+  }
+  .row:last-child{border-bottom:none;}
+  .dot{width:9px; height:9px; border-radius:999px; background:var(--accent); flex:none;}
+  .row .meta{flex:1; min-width:0;}
+  .row .cat-line{font-size:14.5px; font-weight:600;}
+  .row .sub-line{font-size:12px; color:var(--muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .row .amt{font-size:15px; font-weight:600; flex:none;}
+  .row .amt.cash::after{content:" got.";font-size:10px;color:var(--muted);font-weight:400;}
+  .row-actions{display:flex; gap:6px; flex:none;}
+  .row-actions button{
+    width:30px; height:30px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center; color:var(--muted);
+  }
+  .row-actions svg{width:14px; height:14px;}
+  .confirm-del{display:flex; gap:6px; align-items:center; flex:none;}
+  .confirm-del button{font-size:12px; padding:6px 10px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2);}
+  .confirm-del button.yes{background:var(--danger); border-color:var(--danger); color:#fff;}
+
+  .fixed-row{display:flex; align-items:center; gap:12px; padding:10px 2px; border-bottom:1px solid var(--border);}
+  .fixed-row:last-child{border-bottom:none;}
+  .check{
+    width:24px; height:24px; border-radius:7px; border:1.5px solid var(--border); flex:none;
+    display:flex; align-items:center; justify-content:center; background:var(--surface);
+  }
+  .check.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .check svg{width:14px; height:14px;}
+  .fixed-row .name{flex:1; font-size:14.5px;}
+  .fixed-row .name .due{display:block; font-size:11.5px; color:var(--muted); margin-top:1px;}
+  .fixed-row.paid .name{color:var(--muted); text-decoration:line-through;}
+  .fixed-row .amt{font-size:14.5px; font-weight:600;}
+  .link-toggle{display:block; width:100%; text-align:left; background:none; border:none; color:var(--accent); font-size:12.5px; padding:8px 2px 2px; font-weight:600;}
+
+  .fc-block{border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;}
+  .fc-block:last-child{border-bottom:none; margin-bottom:0; padding-bottom:0;}
+  .fc-row1{display:grid; grid-template-columns:1fr 90px 32px; gap:8px; align-items:center; margin-bottom:8px;}
+  .fc-row1 input{padding:9px 10px; font-size:13.5px;}
+  .fc-row2{display:flex; gap:8px; align-items:center;}
+  .fc-row2 .pill-toggle{flex:none; width:150px;}
+  .fc-row2 input{flex:1; padding:9px 10px; font-size:13px; min-width:0;}
+
+  .empty{padding:18px 4px; color:var(--muted); font-size:13.5px; text-align:center;}
+
+  .fab{
+    position:fixed; right:18px; bottom:calc(20px + env(safe-area-inset-bottom,0px));
+    width:58px; height:58px; border-radius:999px; background:var(--accent); color:#fff;
+    border:none; box-shadow:0 8px 24px color-mix(in srgb, var(--accent) 45%, transparent);
+    display:flex; align-items:center; justify-content:center; z-index:30;
+  }
+  .fab svg{width:26px; height:26px;}
+
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(10,14,10,.45); z-index:40;
+    display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .2s ease;
+  }
+  .sheet-backdrop.open{opacity:1; pointer-events:auto;}
+  .sheet{
+    background:var(--surface); width:100%; max-width:560px; border-radius:20px 20px 0 0;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));
+    transform:translateY(16px); transition:transform .2s ease;
+    max-height:88vh; overflow-y:auto;
+  }
+  .sheet-backdrop.open .sheet{transform:translateY(0);}
+  .sheet h3{font-size:18px; margin-bottom:14px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:11px 12px; border-radius:var(--radius-sm); border:1px solid var(--border);
+    background:var(--surface-2); color:var(--ink); font-family:inherit; font-size:15px;
+  }
+  .field input.mono{font-family:'JetBrains Mono',monospace; font-size:18px;}
+  .field textarea{resize:vertical; min-height:44px;}
+  .pill-toggle{display:flex; gap:8px;}
+  .pill-toggle button{
+    flex:1; padding:10px 6px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2);
+    color:var(--ink-soft); font-size:13.5px; font-weight:600;
+  }
+  .pill-toggle button.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .pill-toggle.small button{padding:7px 6px; font-size:12px;}
+  .cat-group{margin-bottom:10px;}
+  .cat-group:last-child{margin-bottom:0;}
+  .cat-group-label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px;}
+  .cat-chooser{display:flex; flex-wrap:wrap; gap:7px;}
+  .cat-chooser button{
+    padding:8px 13px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2);
+    font-size:13.5px; color:var(--ink-soft);
+  }
+  .cat-chooser button.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); font-weight:600;}
+  .btn{
+    width:100%; padding:13px; border-radius:999px; border:none; background:var(--accent); color:#fff;
+    font-size:15px; font-weight:700; margin-top:4px;
+  }
+  .btn.secondary{background:var(--surface-2); color:var(--ink); border:1px solid var(--border);}
+  .btn.ghost{background:none; color:var(--muted); font-weight:600;}
+  .btn-row{display:flex; gap:10px;}
+  .btn-row .btn{margin-top:0;}
+  .close-x{
+    position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:999px;
+    background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
+  }
+  .close-x svg{width:15px; height:15px;}
+  .sheet{position:relative;}
+
+  .setup-wrap{padding-top:28px;}
+  .setup-wrap .hero-title{font-size:26px; margin-bottom:6px;}
+  .setup-wrap .hero-sub{font-size:14px; color:var(--ink-soft); margin-bottom:20px; line-height:1.5;}
+  .list-editor .item{
+    display:flex; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);
+  }
+  .list-editor .item:last-child{border-bottom:none;}
+  .list-editor input{flex:1;}
+  .list-editor .rm{
+    width:28px; height:28px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center; color:var(--muted); flex:none;
+  }
+  .list-editor .rm svg{width:13px; height:13px;}
+  .add-row{display:flex; gap:8px; margin-top:8px;}
+  .add-row input{flex:1;}
+  .add-row button{
+    padding:0 16px; border-radius:var(--radius-sm); border:1px solid var(--accent); background:var(--accent-soft);
+    color:var(--accent-ink); font-weight:700; font-size:14px;
+  }
+  .cat-group-block{border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; margin-bottom:10px;}
+  .cat-group-block:last-child{margin-bottom:0;}
+  .cat-group-header{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  .cat-group-header input{font-weight:700; font-size:14.5px;}
+  .fc-grid{display:grid; grid-template-columns:1fr 90px 64px 32px; gap:8px; align-items:center; margin-bottom:8px;}
+  .fc-grid input{padding:9px 10px; font-size:13.5px;}
+  .loading-wrap{padding:60px 20px; text-align:center; color:var(--muted); font-size:14px;}
+  .unavailable{padding:40px 20px; text-align:center; color:var(--muted); font-size:14px; line-height:1.6;}
+  [hidden]{display:none!important;}
+
+  /* --- v22: zakładki i porządek --- */
+  body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px));}
+  .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+  .tabbar{position:fixed; left:0; right:0; bottom:0; z-index:35; display:flex; justify-content:space-around;
+    background:var(--surface); border-top:1px solid var(--border); padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));}
+  .tabbar button{flex:1; max-width:120px; background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11.5px; font-weight:600; padding:6px 0;}
+  .tabbar button svg{width:22px; height:22px;}
+  .tabbar button.active{color:var(--accent);}
+  .hero .amount{font-size:40px; white-space:nowrap;}
+  .hero-good .amount{color:var(--good);} .hero-warn .amount{color:var(--warn);} .hero-danger .amount{color:var(--danger);}
+  .hero-split{display:flex; gap:10px; margin-top:16px;}
+  .hero-split > div{flex:1; background:var(--surface-2); border-radius:var(--radius-sm); padding:10px 12px;}
+  .hero-split .k{font-size:11.5px; color:var(--muted);}
+  .hero-split .v{font-size:16px; font-weight:600; margin-top:2px;}
+  .hero-note{font-size:12.5px; color:var(--muted); margin-top:10px; line-height:1.4;}
+  .banner{align-items:center;}
+  .banner.info{background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);}
+  .banner-btn{margin-left:auto; flex:none; border:none; border-radius:999px; padding:8px 14px; font-weight:700; font-size:13px; background:currentColor;}
+  .banner.info .banner-btn{background:var(--accent); color:#fff;}
+  .banner.warn .banner-btn{background:var(--warn); color:#fff;}
+  .section-title{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;}
+  .link-btn{background:none; border:none; color:var(--accent); font-weight:700; font-size:13px; padding:0;}
+  .row.tap{cursor:pointer;}
+  .row .when{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;}
+  .hist-tools{display:flex; flex-direction:column; gap:8px;}
+  .hist-tools .field{margin:0;}
+  .add-row input{min-width:0;}
+  .hero-muted .amount{color:var(--muted);}
+  .hist-card{padding-top:6px;}
+  .day-head{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:14px 2px 2px; font-weight:600;}
+  .day-head:first-child{margin-top:4px;}
+  .acc-head{display:flex; justify-content:space-between; width:100%; background:none; border:none; padding:2px 0; font-size:15px; font-weight:700; color:var(--ink);}
+  .acc-head + .list{margin-top:6px;}
+  .bud-line{display:flex; justify-content:space-between; font-size:14px; margin:4px 0 8px;}
+  .bud-meta{font-size:12px; color:var(--muted); margin-top:8px; line-height:1.4;}
+  .fixed-row .name .due.late{color:var(--danger);}
+  .pay-choice{display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 2px 12px; font-size:13px; color:var(--muted); border-bottom:1px solid var(--border);}
+  .pay-choice button{border:1px solid var(--border); background:var(--surface-2); color:var(--ink); border-radius:999px; padding:7px 12px; font-size:13px; font-weight:600;}
+  .pay-choice button[data-pay=""]{background:none; color:var(--muted);}
+  .danger-text{color:var(--danger) !important;}
+  .confirm-row{display:flex; align-items:center; gap:8px; font-size:14px; margin-top:8px;}
+  .confirm-row .btn{width:auto; flex:1; margin:0;}
+  .btn.danger{background:var(--danger); color:#fff;}
+  .sheet-head{position:sticky; top:-18px; z-index:5; background:var(--surface); display:flex; align-items:center; gap:10px; margin:-18px -18px 12px; padding:16px 18px 12px; border-bottom:1px solid var(--border);}
+  .sheet-head h3{margin:0; flex:1;}
+  .sheet-head .sheet-save{width:auto; margin:0; padding:10px 18px; font-size:14px;}
+  .sheet-head .close-x{position:static; flex:none;}
+
+  /* --- v30: nowy projekt, najpierw telefon --- */
+  :root{ --on-accent:#fff; --radius:20px; --radius-sm:14px; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#0E1311; --surface:#171E1A; --surface-2:#1F2823; --border:#2A352F; --ink:#EDF2EE; --ink-soft:#C9D3CC; --muted:#A3B0A8; --accent:#62CFA9; --accent-soft:#16382E; --accent-ink:#9EE0C8; --good:#62CFA9; --good-soft:#16382E; --warn:#E6B455; --warn-soft:#33290F; --danger:#F28B7D; --danger-soft:#2A1B19; --on-accent:#0E1311; } }
+  :root[data-theme="dark"]{ --bg:#0E1311; --surface:#171E1A; --surface-2:#1F2823; --border:#2A352F; --ink:#EDF2EE; --ink-soft:#C9D3CC; --muted:#A3B0A8; --accent:#62CFA9; --accent-soft:#16382E; --accent-ink:#9EE0C8; --good:#62CFA9; --good-soft:#16382E; --warn:#E6B455; --warn-soft:#33290F; --danger:#F28B7D; --danger-soft:#2A1B19; --on-accent:#0E1311; }
+  body{font-family:'Inter',system-ui,sans-serif; font-size:16px; padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));}
+  h1,h2,h3{font-family:'Inter',system-ui,sans-serif; font-weight:700;}
+  .mono,.field input.mono{font-family:inherit; font-variant-numeric:tabular-nums;}
+  .btn,.banner.info .banner-btn,.banner.warn .banner-btn,.pill-toggle button.active,.check.on{color:var(--on-accent);}
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea{font-family:inherit; font-size:16px; color:var(--ink); background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:11px 12px;}
+  .topbar h1{font-size:24px;} .topbar .tag{font-size:13px; letter-spacing:.02em; text-transform:none;}
+  .hero .label{font-size:13px; font-weight:600;}
+  .hero .amount{font-size:46px; font-weight:700;}
+  .section-title h2{font-size:17px;} .section-title .hint{font-size:14px;}
+  .link-btn{font-size:15px; min-height:36px;}
+  .row{padding:12px 2px;}
+  .row .cat-line{font-size:16px;} .row .sub-line{font-size:14px;} .row .amt{font-size:16px;} .row .when{font-size:13px;}
+  .lim-top{font-size:16px; font-weight:600;} .lim-top .nums{font-size:16px; font-weight:600; color:var(--ink);}
+  .lim-due,.bud-meta,.hero-note{font-size:14px;}
+  .lim-bar{height:6px;}
+  .fixed-row .name{font-size:16px; font-weight:600;} .fixed-row .name .due{font-size:14px; font-weight:400;} .fixed-row .amt{font-size:16px;}
+  .day-head,.field label,.cat-group-label{font-size:13px;}
+  .filter-chip{font-size:14px;} .banner{font-size:15px;} .badge-off{font-size:12px;}
+  .fc-row{font-size:16px;} .fc-row .mono{white-space:nowrap;}
+  .pill-toggle button{font-size:15px; min-height:44px;} .pill-toggle.small button{font-size:14px; min-height:40px;}
+  .cat-chooser button{font-size:15px; min-height:44px;}
+  .link-toggle{font-size:15px; min-height:40px;}
+  .st-status{display:flex; align-items:center; gap:10px; width:100%; min-height:48px; margin-top:12px; padding:6px 14px; border:none; border-radius:14px; font-size:15px; font-weight:600; text-align:left;}
+  .st-status .dot,.grp-head .dot{width:9px; height:9px; border-radius:99px; background:currentColor; flex:none;}
+  .st-status .t{flex:1;} .st-status .go{font-weight:500; opacity:.85;}
+  .st-status.danger{background:var(--danger-soft); color:var(--danger);}
+  .st-status.warn{background:var(--warn-soft); color:var(--warn);}
+  .st-status.good{background:var(--good-soft); color:var(--good);}
+  .st-status.info{background:var(--accent-soft); color:var(--accent-ink);}
+  .quick-title{font-size:15px; font-weight:600; margin:0 4px 8px;}
+  .quick-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .quick-chip{min-height:52px; border:none; border-radius:16px; background:var(--surface-2); color:var(--ink); font-size:15px; font-weight:600; padding:6px 10px;}
+  .pay-btn{flex:none; height:44px; padding:0 16px; border:none; border-radius:12px; background:var(--accent); color:var(--on-accent); font-size:15px; font-weight:700;}
+  .grp-head{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin:16px 0 2px;}
+  .grp-head.danger{color:var(--danger);} .grp-head.warn{color:var(--warn);} .grp-head.good{color:var(--good);}
+  .lim-row.off .lim-top{font-weight:500;}
+  .tabbar{align-items:center;}
+  .tabbar button{font-size:13px;}
+  .tabbar button.tab-plus{flex:none; width:58px; height:58px; max-width:none; border-radius:999px; background:var(--accent); color:var(--on-accent); margin:0 6px; padding:0; justify-content:center;}
+  .tabbar button.tab-plus svg{width:26px; height:26px;}
+  .sheet{max-height:94vh; padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));}
+  .amt-big{font-size:50px; font-weight:700; text-align:center; line-height:1.1; margin:4px 0 0;}
+  .date-line{display:block; width:100%; min-height:40px; border:none; background:none; color:var(--muted); font-size:15px; margin-bottom:8px;}
+  .seg3,.cat-top{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .seg3{margin-bottom:12px;}
+  .seg3 button,.cat-top button{min-height:46px; border-radius:14px; border:1.5px solid var(--surface-2); background:var(--surface-2); color:var(--ink); font-size:14px; font-weight:600; padding:4px 6px;}
+  .seg3 button.active,.cat-top button.active{background:var(--accent-soft); border-color:var(--accent);}
+  .sheet-sub{display:flex; justify-content:space-between; align-items:center; margin:2px 4px 6px; font-size:15px; font-weight:600;}
+  .kp{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:12px 0;}
+  .kp button{height:48px; border:none; border-radius:14px; background:var(--surface-2); color:var(--ink); font-size:22px; font-weight:600;}
+  .btn.off{background:var(--surface-2); color:var(--muted);}
+  /* okno wpisu ma sie miescic na ekranie telefonu bez przewijania */
+  .sheet{scrollbar-width:none;} .sheet::-webkit-scrollbar{display:none;}
+  .sheet .field:has(#f-type){margin-bottom:8px;} .sheet .field:has(#f-type) > label{display:none;}
+  .sheet-head{margin-bottom:8px;}
+  .amt-big{font-size:44px;}
+  .date-line{min-height:36px; margin-bottom:4px;}
+  .seg3{margin-bottom:8px;}
+  .kp{position:sticky; bottom:58px; z-index:3; margin:0; padding:8px 0; background:var(--surface);} .kp button{height:44px;}
+  .sheet-head{gap:10px; padding:12px 18px 8px; border-bottom:none; margin-bottom:2px;}
+  .sheet-head .field{flex:1; margin:0;}
+  .sheet .field:has(#f-type){margin-bottom:0;}
+  .kp button{height:42px;}
+  #app-toast{position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,20px); max-width:calc(100% - 32px); z-index:200; padding:12px 16px; border-radius:14px; background:var(--ink); color:var(--bg); font-size:15px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;}
+  #app-toast.show{opacity:1; transform:translate(-50%,0);}
+  .op-total{font-size:17px; font-weight:700;} .op-total.bad{color:var(--danger);}
+  .op-sec{margin-top:10px;}
+  .op-head{display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; padding:6px 0;}
+  .op-head .mono{margin-left:auto;}
+  .op-head .dot{width:9px; height:9px; border-radius:99px; flex:none;}
+  .op-head .dot.danger{background:var(--danger);} .op-head .dot.warn{background:var(--warn);}
+  .op-list{padding-left:17px;}
+  .op-item{display:flex; justify-content:space-between; gap:10px; font-size:15px; color:var(--muted); padding:3px 0;}
+  .op-none{font-size:15px; color:var(--muted); padding:4px 0;}
+  .note-row{display:flex; gap:8px; margin:6px 0 10px;}
+  .note-row input{flex:1; min-width:0;}
+  .date-chip{flex:none; min-height:46px; padding:0 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); background:none; color:var(--ink); font-size:15px; font-weight:600;}
+  #btn-save-tx{position:sticky; bottom:0; z-index:4; margin-top:0; box-shadow:0 8px 0 8px var(--surface);}
+</style>
+
+<div id="app">
+  <div class="loading-wrap">Wczytywanie…</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- helpers ----------
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function toISODate(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function fromISODate(s){ var p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+  function clampDay(y,m,day){ var last=new Date(y,m+1,0).getDate(); return Math.min(Math.max(1,day),last); }
+  function fmtPLN(n){
+    var v = Math.round((n||0)*100)/100;
+    var neg = v<0; v=Math.abs(v);
+    var s = v.toFixed(2).replace('.',',');
+    var parts = s.split(',');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+    return (neg?'−':'')+parts.join(',')+' zł';
+  }
+  function fmtPLN0(n){
+    var v = Math.round(n||0); var neg = v<0; v = Math.abs(v);
+    return (neg?'\u2212':'')+String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' z\u0142';
+  }
+  // kategorie wydatkow uzywane najczesciej w ostatnich 60 dniach
+  function topCats(n){
+    var flat = flattenGroups((state.settings && state.settings.categories) || DEFAULT_CATEGORY_GROUPS);
+    var since = Date.now() - 60*86400000, cnt = {};
+    (state.transactions||[]).forEach(function(t){
+      if((t.type||'wydatek')!=='wydatek' || t.fixedId || t.offBudget || !t.category) return;
+      if((t.ts||0) < since || flat.indexOf(t.category)===-1) return;
+      cnt[t.category] = (cnt[t.category]||0) + 1;
+    });
+    var out = Object.keys(cnt).sort(function(a,b){ return cnt[b]-cnt[a] || flat.indexOf(a)-flat.indexOf(b); }).slice(0,n);
+    flat.forEach(function(c){ if(out.length<n && out.indexOf(c)===-1) out.push(c); });
+    return out;
+  }
+  function fmtDateShort(s){
+    var d = fromISODate(s);
+    var months=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+    return d.getDate()+' '+months[d.getMonth()];
+  }
+  function showToast(msg){
+    var t = document.getElementById('app-toast');
+    if(!t){ t = document.createElement('div'); t.id = 'app-toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
+    t.textContent = String(msg||'');
+    t.className = 'show';
+    clearTimeout(showToast._h);
+    showToast._h = setTimeout(function(){ t.className = ''; }, 4500);
+  }
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function median(arr){
+    if(!arr.length) return 0;
+    var s = arr.slice().sort(function(a,b){return a-b;});
+    var mid = Math.floor(s.length/2);
+    return s.length%2 ? s[mid] : (s[mid-1]+s[mid])/2;
+  }
+  function uid(){ return 'c'+Math.random().toString(36).slice(2,9); }
+
+  var ICON = {
+    gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 13.5a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V19.9a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.56 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.55-1H4.1a2 2 0 110-4h.09a1.7 1.7 0 001.56-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34H10a1.7 1.7 0 001-1.55V4.1a2 2 0 114 0v.09a1.7 1.7 0 001 1.55 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87V10a1.7 1.7 0 001.55 1h.19a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>',
+    bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>'
+  };
+
+  var DEFAULT_CATEGORY_GROUPS = [
+    {name:'Jedzenie', items:['Jedzenie','Jedzenie poza domem','Zabka','Kawa']},
+    {name:'Dom i rachunki', items:['Gospodarstwo domowe','Czynsz','Najem','Elektryczność','Internet','Telefon komórkowy','Aplikacje']},
+    {name:'Transport', items:['Paliwo','Parkowanie i opłaty','Serwisowanie']},
+    {name:'Wygląd i zdrowie', items:['Zdrowie','Kosmetyki','Fryzjer','Ciuchy']},
+    {name:'Rozrywka i hobby', items:['Rozrywka','Piwko 0/napoje','Używki','Podróże','Pasja','Foto Video','Kursy','Rozwoj','Sport','Elektronika']},
+    {name:'Inne', items:['Prezenty','Inne','Pożyczka']}
+  ];
+  var DEFAULT_INCOME_CATEGORIES = ['Wynagrodzenie','Prezenty','Video','Inne'];
+
+  var state = { settings:null, plans:{}, transactions:[], accounts:[], dbAvailable:null, editingTx:null, sheetType:'wydatek', sheetDraft:null, searchQuery:'', filterCategory:'', showPaidFixed:false, tab:'start', openAccGroups:{}, recAcc:null };
+  try{ var _t = localStorage.getItem('dotrwaj_tab'); if(_t && ['start','budzet','historia','konta'].indexOf(_t)!==-1) state.tab = _t; }catch(e){}
+  var db = null;
+  var downloadsCap = null;
+
+  function flattenGroups(groups){
+    var out = [];
+    (groups||[]).forEach(function(g){ (g.items||[]).forEach(function(i){ if(out.indexOf(i)===-1) out.push(i); }); });
+    return out;
+  }
+  function categoryGroupLookup(groups){
+    var m = {};
+    (groups||[]).forEach(function(g){ (g.items||[]).forEach(function(i){ m[i] = g.name; }); });
+    return m;
+  }
+
+  function csvField(v){
+    var s = String(v==null?'':v);
+    if(/[;"\n\r]/.test(s)) s = '"'+s.replace(/"/g,'""')+'"';
+    return s;
+  }
+  function csvNumber(n){ return (Math.round((n||0)*100)/100).toFixed(2).replace('.',','); }
+
+  function exportCycleOptions(){
+    var pd = (state.settings && state.settings.paydayDay) || 10;
+    var today = new Date(); today.setHours(0,0,0,0);
+    var minDate = state.transactions.reduce(function(m,t){ return (t.date && t.date<m) ? t.date : m; }, toISODate(today));
+    var opts = [], c = getCycle(pd, today), guard = 0;
+    while(guard++ < 24){
+      var sStr = toISODate(c.start), eStr = toISODate(c.end);
+      var cnt = state.transactions.filter(function(t){ return txInCycle(t, c); }).length;
+      opts.push({ cycle:c, key:c.key, start:sStr, end:eStr, label:cycleLabel(c)+(opts.length===0?' (bieżący)':''), count:cnt });
+      if(sStr <= minDate) break;
+      c = getCycle(pd, new Date(c.start.getTime()-86400000));
+    }
+    return opts;
+  }
+
+  async function exportCsv(mode){
+    var btn = document.getElementById('btn-export-csv');
+    if(mode!=='tsv' && !downloadsCap){
+      if(btn) btn.textContent = 'Eksport niedostępny w tym widoku';
+      return;
+    }
+    var tsvRows = [];
+    var opts = exportCycleOptions();
+    var sel = document.getElementById('export-cycle');
+    var key = sel ? sel.value : opts[0].key;
+    var cyc = opts.filter(function(o){ return o.key===key; })[0] || opts[0];
+    // Format identyczny jak eksport z Money Pro (zakładka Surowka): Data;Suma;Konto;Ilość otrzymana;Konto (do);Saldo;Kategoria;Opis;Rodzaj transakcji;Beneficjent;Czek #;Klasa;
+    var MP_PREFIX = { 'Czynsz':'Dom','Najem':'Dom','Elektryczność':'Rachunki','Internet':'Rachunki','Telefon komórkowy':'Rachunki',
+      'Paliwo':'Samochód','Parkowanie i opłaty':'Samochód','Serwisowanie':'Samochód',
+      'Ciuchy':'Osobista','Foto Video':'Osobista','Montaż':'Osobista','Fryzjer':'Osobista','Kawa':'Osobista','Kosmetyki':'Osobista','Kursy':'Osobista','Pasja':'Osobista','Rozwoj':'Osobista','Zdrowie':'Osobista',
+      'Księgowy':'Firma','Składki':'Firma','Pożyczka':'Bank' };
+    MP_PREFIX.Podatki = 'Firma'; // ryczalt eksportuje sie jak Skladki i Ksiegowy
+    var NBSP = ' ';
+    function mpAcc(n){ return n==='Koperta oszczędnościowa' ? 'Koperta oszczednosciowa' : (n||''); }
+    function mpSum(n){ return (Math.round((n||0)*100)/100).toFixed(2).replace('.',',')+NBSP+'zł'; }
+    function mpDate(t){
+      var p = (t.date||'').split('-');
+      var tm = new Date(t.ts||0);
+      var hh = String(tm.getHours()).padStart(2,'0'), mm = String(tm.getMinutes()).padStart(2,'0');
+      return Number(p[2])+'.'+p[1]+'.'+p[0]+', '+hh+':'+mm;
+    }
+    function mpField(v){ v = (v==null?'':String(v)).replace(/[\r\n]+/g,' '); return (v.indexOf(';')!==-1 || v.indexOf('"')!==-1) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+    // Uklad zakladki Sorted (BUDGET MASTER 2027): Data;Rok;Miesiac;Suma;Konto;Konto do;Saldo;Kategoria;Subkategoria;Rodzaj;Opis
+    var rows = ['Data;Rok;Miesiac;Suma;Konto;Konto do;Saldo;Kategoria;Subkategoria;Rodzaj transakcji;Opis'];
+    function sNum(n){ return (Math.round((n||0)*100)/100).toFixed(2).replace('.',','); }
+    // Czek # = rok cyklu, Klasa = numer miesiaca cyklu (np. 2026 / 10) - arkusz liczy po tym zamiast po dacie
+    var cmk = cycleMonthKey((state.settings && state.settings.paydayDay) || 10, cyc.cycle.start).split('-');
+    var cRok = cmk[0], klasa = String(Number(cmk[1]));
+    state.transactions.filter(function(t){ return txInCycle(t, cyc.cycle); })
+      .sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0); })
+      .forEach(function(t){
+        var type = t.type || 'wydatek';
+        var cols;
+        if(type==='przelew'){
+          cols = [t.date, cRok, klasa, sNum(t.amount), mpAcc(t.account), mpAcc(t.toAccount), '', '', '', 'Przelew', t.note];
+        } else if(type==='wpływ'){
+          cols = [t.date, cRok, klasa, sNum(t.amount), mpAcc(t.toAccount), '', '', t.category||'', '', 'Dochód', t.note];
+        } else {
+          var acct = t.account || (t.method==='gotówka' ? 'Gotówka w portfelu' : 'Karta');
+          var cat = t.category||'', sub = '';
+          if(MP_PREFIX[cat]){ sub = cat; cat = MP_PREFIX[cat]; }
+          cols = [t.date, cRok, klasa, sNum(t.amount), mpAcc(acct), '', '', cat, sub, 'Wydatki', t.note];
+        }
+        rows.push(cols.map(mpField).join(';'));
+        // kwoty (kolumny B i D) bez "zl": arkusz ma je wczytac jako liczby, inaczej Sorted pokazuje blad
+        tsvRows.push(cols.map(function(v, i){ var s = (v==null ? '' : String(v)).replace(/[\t\r\n]+/g,' '); return false ? s.replace(/\s*zł$/, '') : s; }).join('\t'));
+      });
+    if(mode==='tsv'){
+      // te same wiersze co w CSV, ale rozdzielone tabulatorami: do wklejenia prosto w Surowke
+      var tsvOut = document.getElementById('tsv-out'), tsvBtn0 = document.getElementById('btn-copy-tsv');
+      var tsvText = tsvRows.join('\n');
+      if(tsvOut){ tsvOut.hidden = false; tsvOut.value = tsvText; tsvOut.focus(); tsvOut.select(); }
+      var copied = false;
+      try{ copied = document.execCommand('copy'); }catch(e){}
+      try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tsvText).then(function(){ if(tsvBtn0) tsvBtn0.textContent = 'Skopiowano wierszy: '+tsvRows.length; }, function(){}); }catch(e){}
+      if(tsvBtn0) tsvBtn0.textContent = copied ? ('Skopiowano wierszy: '+tsvRows.length) : ('Zaznaczone wierszy: '+tsvRows.length+', skopiuj Cmd+C');
+      return;
+    }
+    var csv = rows.join('\n') + '\n';
+    var lastDay = cyc.cycle.endTs ? cyc.end : toISODate(new Date(fromISODate(cyc.end).getTime()-86400000));
+    var filename = 'dotrwaj-cykl-'+cyc.start+'_'+lastDay+'.csv';
+    if(btn) btn.textContent = 'Eksportowanie…';
+    try{
+      await downloadsCap.save({ filename:filename, data:csv });
+      if(btn) btn.textContent = 'Zapisano ✓';
+    }catch(e){
+      if(btn) btn.textContent = (e && e.code==='declined') ? 'Anulowano' : 'Nie udało się — spróbuj ponownie';
+    }
+    setTimeout(function(){ if(btn) btn.textContent = 'Eksportuj wybrany cykl do CSV'; }, 2200);
+  }
+
+  var app = document.getElementById('app');
+
+  // ---------- domain logic ----------
+  // Domyslnie cykl zaczyna sie w dniu wyplaty (paydayDay). settings.cycleStarts = lista dat (RRRR-MM-DD), ktore nadpisuja
+  // poczatek cyklu w "swoim" miesiacu (miesiac najblizszego domyslnego dnia wyplaty).
+  function cycleOverrideMap(paydayDay){
+    var m = {};
+    ((state.settings && state.settings.cycleStarts) || []).forEach(function(str){
+      var parts = String(str).split('@');
+      var d = fromISODate(parts[0]), ts = parts[1] ? Number(parts[1]) : null, best = null, bestDiff = 1e15;
+      for(var k=-1;k<=1;k++){
+        var c = new Date(d.getFullYear(), d.getMonth()+k, 1);
+        var def = new Date(c.getFullYear(), c.getMonth(), clampDay(c.getFullYear(), c.getMonth(), paydayDay));
+        var diff = Math.abs(def - d);
+        if(diff < bestDiff){ bestDiff = diff; best = c.getFullYear()+'-'+pad(c.getMonth()+1); }
+      }
+      m[best] = {d:d, ts:ts};
+    });
+    return m;
+  }
+  function cycleMonthKey(paydayDay, d){
+    var ov = cycleOverrideMap(paydayDay), best=null, bestDiff=1e15;
+    for(var k=-1;k<=1;k++){
+      var c = new Date(d.getFullYear(), d.getMonth()+k, 1);
+      var def = new Date(c.getFullYear(), c.getMonth(), clampDay(c.getFullYear(), c.getMonth(), paydayDay));
+      var diff = Math.abs(def - d);
+      if(diff < bestDiff){ bestDiff = diff; best = c.getFullYear()+'-'+pad(c.getMonth()+1); }
+    }
+    return best;
+  }
+  function cycleBoundary(paydayDay, y, m, ov){
+    var c = new Date(y, m, 1); y = c.getFullYear(); m = c.getMonth();
+    var k = y+'-'+pad(m+1);
+    return ov[k] ? {d:new Date(ov[k].d.getTime()), ts:ov[k].ts} : {d:new Date(y, m, clampDay(y,m,paydayDay)), ts:null};
+  }
+  function getCycle(paydayDay, ref){
+    var ov = cycleOverrideMap(paydayDay);
+    var r = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+    var y = r.getFullYear(), m = r.getMonth();
+    var bPrev = cycleBoundary(paydayDay,y,m-1,ov), bThis = cycleBoundary(paydayDay,y,m,ov),
+        bNext = cycleBoundary(paydayDay,y,m+1,ov), bNext2 = cycleBoundary(paydayDay,y,m+2,ov);
+    var a, b;
+    if(r >= bNext.d){ a = bNext; b = bNext2; }
+    else if(r >= bThis.d){ a = bThis; b = bNext; }
+    else { a = bPrev; b = bThis; }
+    return {start:a.d, end:b.d, key:toISODate(a.d), startTs:a.ts, endTs:b.ts};
+  }
+  // czy wpis nalezy do cyklu (granica moze byc co do minuty: "Zakoncz cykl teraz")
+  function txInCycle(t, c){
+    var sd = toISODate(c.start), ed = toISODate(c.end), d = t.date || '';
+    if(d < sd || d > ed) return false;
+    if(d === sd && c.startTs && (t.ts||0) < c.startTs) return false;
+    if(d === ed) return !!(c.endTs && (t.ts||0) < c.endTs);
+    return true;
+  }
+  // plan (budzet/limity) nalezacy do cyklu: ostatni plan zapisany przed koncem cyklu
+  function planForCycle(settings, cycle){
+    var endStr = toISODate(cycle.end);
+    var plans = state.plans || {};
+    var ks = Object.keys(plans).filter(function(k){ return k < endStr; }).sort();
+    var p = ks.length ? plans[ks[ks.length-1]] : null;
+    return {
+      budget: (p && p.budget!=null) ? p.budget : (settings.budget||0),
+      buffer: (p && p.buffer!=null) ? p.buffer : (settings.buffer||0),
+      categoryLimits: (p && p.categoryLimits) ? p.categoryLimits : (settings.categoryLimits||{}),
+      fromKey: ks.length ? ks[ks.length-1] : null,
+      source: (p && p.source) ? p.source : null,
+      // przychod i oszczednosci z arkusza dotycza tylko cyklu, dla ktorego je pobrano (nie dziedzicza sie)
+      income: (p && p.income && ks[ks.length-1] >= toISODate(cycle.start)) ? p.income : null,
+      savings: (p && p.savings && ks[ks.length-1] >= toISODate(cycle.start)) ? p.savings : null,
+      planLeft: (p && p.planLeft!=null && ks[ks.length-1] >= toISODate(cycle.start)) ? p.planLeft : null
+    };
+  }
+  // reczna zmiana limitow nie moze kasowac danych planu pobranych z arkusza
+  function withSheetFields(key, doc){
+    var p = (state.plans||{})[key] || {};
+    ['source','income','savings','planLeft'].forEach(function(f){ if(p[f]!=null) doc[f] = p[f]; });
+    return doc;
+  }
+  function planKeyFor(cycle){
+    var sStr = toISODate(cycle.start), eStr = toISODate(cycle.end);
+    var ks = Object.keys(state.plans||{}).filter(function(k){ return k>=sStr && k<eStr; }).sort();
+    return ks.length ? ks[ks.length-1] : cycle.key;
+  }
+
+
+  // Budżet, bufor i limity należą do CYKLU (klucz = data startu cyklu). Cykl bez własnego planu dziedziczy ostatni wcześniejszy.
+  function planFor(settings, key){
+    var plans = state.plans || {};
+    var ks = Object.keys(plans).filter(function(k){ return k<=key; }).sort();
+    var p = ks.length ? plans[ks[ks.length-1]] : null;
+    return {
+      budget: (p && p.budget!=null) ? p.budget : (settings.budget||0),
+      buffer: (p && p.buffer!=null) ? p.buffer : (settings.buffer||0),
+      categoryLimits: (p && p.categoryLimits) ? p.categoryLimits : (settings.categoryLimits||{}),
+      fromKey: ks.length ? ks[ks.length-1] : null
+    };
+  }
+  function cycleLabel(c){
+    var e = c.endTs ? c.end : new Date(c.end.getTime()-86400000);
+    return pad(c.start.getDate())+'.'+pad(c.start.getMonth()+1)+'–'+pad(e.getDate())+'.'+pad(e.getMonth()+1);
+  }
+
+  function computeStats(settings, transactions){
+    var today = new Date(); today.setHours(0,0,0,0);
+    var paydayDay = settings.paydayDay || 10;
+    var cycle = getCycle(paydayDay, today);
+    var startStr = toISODate(cycle.start), endStr = toISODate(cycle.end);
+    var inCycleAll = transactions.filter(function(t){ return (t.type||'wydatek')==='wydatek' && !t.fixedId && txInCycle(t, cycle); });
+    var inCycle = inCycleAll.filter(function(t){ return !t.offBudget; });
+    var spent = inCycle.reduce(function(s,t){ return s+(t.amount||0); },0);
+    var offBudgetSpent = inCycleAll.reduce(function(s,t){ return s+(t.offBudget?(t.amount||0):0); },0);
+    var catSpent = {};
+    inCycle.forEach(function(t){ var c=t.category||'Inne'; catSpent[c]=(catSpent[c]||0)+(t.amount||0); });
+    var extraIncome = transactions.filter(function(t){
+      return t.type==='wpływ' && t.category!=='Wynagrodzenie' && t.category!=='Korekta salda' && txInCycle(t, cycle) && t.date>=(settings.incomeFrom||'2026-09-30');
+    }).reduce(function(s,t){ return s+(t.amount||0); },0);
+    var plan = planForCycle(settings, cycle);
+    if(plan.source) extraIncome = 0; // plan z arkusza zawiera juz caly przychod
+    var budget = (plan.budget||0) + extraIncome, buffer = plan.buffer||0;
+    var pool = budget+buffer;
+    var remainingPool = pool - spent;
+    var daysLeft = Math.max(1, Math.round((cycle.end - today)/86400000));
+
+    var fixedPaidIds = (settings.fixedPaid && settings.fixedPaid[cycle.key]) || [];
+    var fixedCosts = settings.fixedCosts || [];
+    var upcomingFixed = fixedCosts.filter(function(fc){ return (!fc.startCycle || fc.startCycle < endStr) && (!fc.endCycle || fc.endCycle > startStr); }).map(function(fc){
+      var paid = fixedPaidIds.indexOf(fc.id) !== -1;
+      if(fc.repeat==='interval'){
+        var intervalDays = fc.intervalDays || 14;
+        var anchor = fc.lastDate ? fromISODate(fc.lastDate) : today;
+        var nextDate = new Date(anchor.getTime() + intervalDays*86400000);
+        return { id:fc.id, name:fc.name, amount:fc.amount, repeat:'interval', intervalDays:intervalDays, nextStr:toISODate(nextDate), paid:paid };
+      }
+      var linked = paid ? transactions.filter(function(t){ return t.fixedId===fc.id && (t.fixedCycle===cycle.key || txInCycle(t, cycle)); })[0] : null;
+      return { id:fc.id, name:fc.name, amount: linked ? (linked.amount||0) : fc.amount, plannedAmount:fc.amount, repeat:'monthly', dueDay:fc.dueDay, paid:paid, noTx: paid && !linked };
+    }).filter(function(f){
+      return f.repeat!=='interval' || f.nextStr < endStr;
+    });
+    var reservedFixed = upcomingFixed.filter(function(f){ return !f.paid; })
+      .reduce(function(s,f){ return s+(f.amount||0); },0);
+    var allCatNames = flattenGroups(settings.categories||[]);
+    var catFixedPaid = {}, catFixedDue = {};
+    upcomingFixed.forEach(function(f){
+      var fcSrc = fixedCosts.filter(function(x){ return x.id===f.id; })[0] || {};
+      var cat = fcSrc.category || (allCatNames.indexOf(f.name)!==-1 ? f.name : '');
+      f.category = cat;
+      if(!cat) return;
+      var bucket = f.paid ? catFixedPaid : catFixedDue;
+      bucket[cat] = (bucket[cat]||0) + (f.amount||0);
+    });
+
+    // Budżet cyklu to część NA WYDATKI ZMIENNE (rachunki stałe są poza nim), więc rachunków nie odejmujemy od budżetu.
+    // Rachunki do opłacenia odejmujemy tylko od realnych pieniędzy (karta + gotówka) na ekranie Start.
+    var trueFree = remainingPool;
+    var dailySafe = trueFree / daysLeft;
+    var mustHold = reservedFixed;
+    var freeSpend = budget - spent;
+
+    var status = 'good';
+    if(spent > budget) status = (spent > pool) ? 'danger' : 'warn';
+
+    var bufferState;
+    if(spent <= budget){ bufferState = {label:'bufor nienaruszony', tone:'good'}; }
+    else if(spent <= pool){ bufferState = {label:'w buforze: '+fmtPLN(pool-spent)+' z '+fmtPLN(buffer), tone:'warn'}; }
+    else { bufferState = {label:'przekroczone o '+fmtPLN(spent-pool), tone:'danger'}; }
+
+    return {
+      cycle:cycle, plan:plan, limits:plan.categoryLimits, spent:spent, budget:budget, buffer:buffer, pool:pool, extraIncome:extraIncome,
+      offBudgetSpent:offBudgetSpent, catSpent:catSpent, startStr:startStr, endStr:endStr,
+      catFixedPaid:catFixedPaid, catFixedDue:catFixedDue,
+      remainingPool:remainingPool, daysLeft:daysLeft, upcomingFixed:upcomingFixed,
+      reservedFixed:reservedFixed, trueFree:trueFree, dailySafe:dailySafe,
+      mustHold:mustHold, freeSpend:freeSpend,
+      status:status, bufferState:bufferState, inCycleCount:inCycle.length
+    };
+  }
+
+  // Prognoza na koniec cyklu: realne pieniadze minus wszystko, co jeszcze zaplanowane.
+  function computeForecast(settings, stats, liquid, transactions, plannedDelta){
+    var cycle = stats.cycle, plan = stats.plan || {};
+    var today = new Date(); today.setHours(0,0,0,0);
+    var limits = stats.limits || {};
+    var hasLimits = Object.keys(limits).some(function(c){ return limits[c]>0; });
+    var limitsLeft = 0, over = [], overSum = 0, overLimit = [], overLimitSum = 0, offPlan = [], offPlanSum = 0;
+    if(hasLimits){
+      Object.keys(limits).forEach(function(c){
+        var lim = limits[c]||0; if(!(lim>0)) return;
+        var used = (stats.catSpent[c]||0) + (stats.catFixedPaid[c]||0) + (stats.catFixedDue[c]||0);
+        if(used < lim) limitsLeft += lim - used;
+        else if(used > lim + 0.005){ over.push({name:c, val:used-lim}); overSum += used-lim; overLimit.push({name:c, val:used-lim, lim:lim}); overLimitSum += used-lim; }
+      });
+      Object.keys(stats.catSpent).forEach(function(c){
+        if(limits[c]>0) return;
+        var v = stats.catSpent[c]||0;
+        if(v>0.005){ over.push({name:c, val:v}); overSum += v; offPlan.push({name:c, val:v}); offPlanSum += v; }
+      });
+      over.sort(function(a,b){ return b.val-a.val; });
+      overLimit.sort(function(a,b){ return b.val-a.val; });
+      offPlan.sort(function(a,b){ return b.val-a.val; });
+    }
+    // rachunki miesieczne, ktorych termin wypada w tym cyklu drugi raz (cykl dluzszy niz miesiac)
+    var extraBills = [], extraBillsSum = 0;
+    (settings.fixedCosts||[]).forEach(function(fc){
+      if(fc.repeat==='interval' || !fc.dueDay) return;
+      if(fc.startCycle && !(fc.startCycle < stats.endStr)) return;
+      if(fc.endCycle && fc.endCycle <= stats.endStr) return; // rachunek konczy sie z tym cyklem: bez drugiej platnosci
+      var occ = [];
+      for(var k=0;k<4;k++){
+        var c0 = new Date(cycle.start.getFullYear(), cycle.start.getMonth()+k, 1);
+        var dt = new Date(c0.getFullYear(), c0.getMonth(), clampDay(c0.getFullYear(), c0.getMonth(), fc.dueDay));
+        if(dt >= cycle.start && dt < cycle.end) occ.push(dt);
+      }
+      occ.slice(1).forEach(function(dt){
+        if(dt < today) return;
+        var a = Number(fc.amount)||0;
+        extraBills.push({ name:fc.name, val:a, dateStr:toISODate(dt) });
+        extraBillsSum += a;
+      });
+    });
+    var inCyc = transactions.filter(function(t){ return txInCycle(t, cycle); });
+    // wplywy zaplanowane w arkuszu, ktorych jeszcze nie ma
+    var pendingIncome = [], pendingIncomeSum = 0;
+    if(plan.income){
+      Object.keys(plan.income).forEach(function(name){
+        var want = Number(plan.income[name])||0, n = normTxt(name);
+        var got = inCyc.reduce(function(a,t){ return a + (t.type==='wp\u0142yw' && normTxt(t.category)===n ? (t.amount||0) : 0); },0);
+        if(want - got > 0.005){ pendingIncome.push({name:name, val:want-got}); pendingIncomeSum += want-got; }
+      });
+    }
+    // oszczednosci: plan z arkusza kontra przelewy w tym cyklu
+    var pendingSavings = [], pendingSavingsSum = 0, overSavings = [], overSavingsSum = 0;
+    if(plan.savings){
+      var net = {}, shown = {};
+      inCyc.forEach(function(t){
+        if(t.type!=='przelew') return;
+        if(t.toAccount){ var a1 = normTxt(t.toAccount); net[a1] = (net[a1]||0) + (t.amount||0); shown[a1] = t.toAccount; }
+        if(t.account){ var a2 = normTxt(t.account); net[a2] = (net[a2]||0) - (t.amount||0); shown[a2] = t.account; }
+      });
+      var planned = {};
+      Object.keys(plan.savings).forEach(function(name){
+        var want = Number(plan.savings[name])||0, n = normTxt(name), got = net[n]||0;
+        planned[n] = 1;
+        if(want - got > 0.005){ pendingSavings.push({name:name, val:want-got}); pendingSavingsSum += want-got; }
+        else if(got - want > 0.005){ overSavings.push({name:name, val:got-want}); overSavingsSum += got-want; }
+      });
+      Object.keys(net).forEach(function(n){
+        if(planned[n] || n==='karta' || n==='gotowka w portfelu') return;
+        if(net[n] > 0.005){ overSavings.push({name:shown[n]||n, val:net[n]}); overSavingsSum += net[n]; }
+      });
+    }
+    var noTx = (stats.upcomingFixed||[]).filter(function(f){ return f.noTx; }).map(function(f){ return {name:f.name, val:f.amount||0}; });
+    var cashAvail = liquid + (plannedDelta||0) - stats.reservedFixed - extraBillsSum - pendingSavingsSum;
+    var toSpend = hasLimits ? (plan.source ? limitsLeft : Math.max(limitsLeft, Math.max(0, stats.freeSpend))) : Math.max(0, stats.freeSpend);
+    var end = cashAvail - toSpend;
+    return {
+      hasLimits:hasLimits, liquid:liquid, bills:stats.reservedFixed, extraBills:extraBills, extraBillsSum:extraBillsSum,
+      pendingSavings:pendingSavings, pendingSavingsSum:pendingSavingsSum, overSavings:overSavings, overSavingsSum:overSavingsSum,
+      pendingIncome:pendingIncome, pendingIncomeSum:pendingIncomeSum, over:over, overSum:overSum, overLimit:overLimit, overLimitSum:overLimitSum, offPlan:offPlan, offPlanSum:offPlanSum, noTx:noTx,
+      planned:(plannedDelta||0), cashAvail:cashAvail, toSpend:toSpend, end:end, endWithIncome:end+pendingIncomeSum,
+      planLeft: plan.planLeft, fromSheet: !!plan.source
+    };
+  }
+  function fcNames(list, max){
+    var a = list.slice(0, max||3).map(function(x){ return esc(x.name)+' '+fmtPLN(x.val); });
+    if(list.length > a.length) a.push('+'+(list.length-a.length)+' inne');
+    return a.join(', ');
+  }
+
+  function computePredictions(transactions, cycle){
+    var byCat = {};
+    transactions.forEach(function(t){
+      if((t.type||'wydatek')!=='wydatek') return;
+      if(!t.category) return;
+      (byCat[t.category] = byCat[t.category]||[]).push(t);
+    });
+    var preds = [];
+    Object.keys(byCat).forEach(function(cat){
+      var byDate = {};
+      byCat[cat].forEach(function(t){ byDate[t.date] = (byDate[t.date]||0) + (t.amount||0); });
+      var dates = Object.keys(byDate).sort();
+      if(dates.length < 3) return;
+      var recentDates = dates.slice(-6);
+      var gaps = [];
+      for(var i=1;i<recentDates.length;i++){
+        gaps.push((fromISODate(recentDates[i]) - fromISODate(recentDates[i-1]))/86400000);
+      }
+      var gap = median(gaps);
+      if(gap < 3 || gap > 45) return;
+      var amt = median(recentDates.map(function(d){ return byDate[d]; }));
+      var lastDate = fromISODate(dates[dates.length-1]);
+      var next = new Date(lastDate.getTime() + gap*86400000);
+      preds.push({ category:cat, gapDays:Math.round(gap), amount:amt, nextDate:next, nextStr:toISODate(next) });
+    });
+    preds.sort(function(a,b){ return a.nextDate-b.nextDate; });
+    return preds.slice(0,4);
+  }
+
+  function flagDanger(preds, stats){
+    var running = stats.trueFree;
+    var endStr = toISODate(stats.cycle.end);
+    return preds.map(function(p){
+      var inWindow = p.nextStr < endStr;
+      var danger = false;
+      if(inWindow){
+        running -= p.amount;
+        danger = running < 0;
+      }
+      return Object.assign({}, p, {inWindow:inWindow, danger:danger});
+    });
+  }
+
+  function computeNudge(transactions){
+    if(!transactions.length) return null;
+    var sorted = transactions.slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+    var lastTs = sorted[sorted.length-1].ts || Date.now();
+    var hoursSince = (Date.now()-lastTs)/3600000;
+    var threshold = 30;
+    if(sorted.length >= 5){
+      var recent = sorted.slice(-16);
+      var gaps = [];
+      for(var i=1;i<recent.length;i++){
+        gaps.push(((recent[i].ts||0)-(recent[i-1].ts||0))/3600000);
+      }
+      var g = median(gaps.filter(function(x){return x>0;}));
+      if(g>0) threshold = Math.max(18, Math.min(72, g*2.2));
+    }
+    if(hoursSince < threshold) return null;
+    return { hours:Math.round(hoursSince), threshold:Math.round(threshold) };
+  }
+
+  // Wpis z przyszla data to plan: nie rusza salda konta przed swoim dniem.
+  // Wyjatek: wpis "poza budzetem" (np. wyplata z Self bankingu), bo te pieniadze juz zeszly z konta.
+  // planCycle: gdy podany, zaplanowane wpisy z tego cyklu sa wliczane (stan na koniec cyklu, do prognozy).
+  function computeAccountBalances(accounts, transactions, planCycle){
+    var balToday = toISODate(new Date());
+    return accounts.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); }).map(function(acc){
+      var bal = acc.opening||0;
+      var asOf = acc.asOf||0;
+      transactions.forEach(function(t){
+        if((t.ts||0) < asOf) return;
+        if(t.date && t.date > balToday && !t.offBudget && !(planCycle && txInCycle(t, planCycle))) return;
+        var type = t.type || 'wydatek';
+        if(type==='wydatek'){
+          var acct = t.account || (t.method==='gotówka' ? 'Gotówka w portfelu' : 'Karta');
+          if(acct===acc.name) bal -= (t.amount||0);
+        } else if(type==='wpływ'){
+          if(t.toAccount===acc.name) bal += (t.amount||0);
+        } else if(type==='przelew'){
+          if(t.account===acc.name) bal -= (t.amount||0);
+          if(t.toAccount===acc.name) bal += (t.amount||0);
+        }
+      });
+      return Object.assign({}, acc, {balance:bal});
+    });
+  }
+
+  // ---------- rendering ----------
+  function render(){
+    if(state.dbAvailable === false){
+      app.innerHTML = '<div class="topbar"><div class="brand"><h1>Dotrwaj</h1></div></div>'+
+        '<div class="unavailable">Nie udało się uruchomić zapisu danych w tej przeglądarce.</div>';
+      return;
+    }
+    if(state.dbAvailable === null || !state.settings){
+      app.innerHTML = '<div class="loading-wrap">Wczytywanie…</div>';
+      return;
+    }
+    if(!state.settings.setupDone){
+      renderSetup();
+      return;
+    }
+    if(state.view==='settings') return; // nie wyrzucaj z ustawień przy odświeżeniu danych
+    renderDashboard();
+  }
+
+  function setTab(t){
+    state.tab = t;
+    try{ localStorage.setItem('dotrwaj_tab', t); }catch(e){}
+    renderDashboard();
+    window.scrollTo(0,0);
+  }
+
+  function fixedDueDate(f, cycle, paydayDay){
+    if(f.repeat==='interval') return f.nextStr || null;
+    var d = f.dueDay || paydayDay;
+    var s = cycle.start;
+    var y = s.getFullYear(), m = s.getMonth();
+    var dt = new Date(y, m, clampDay(y,m,d));
+    if(dt < s) dt = new Date(y, m+1, clampDay(y,m+1,d));
+    return toISODate(dt);
+  }
+
+  function txRowHtml(t){
+    var type = t.type || 'wydatek';
+    var catLine = esc(t.category || (type==='przelew' ? 'Przelew' : ''));
+    var extra = '';
+    var amtStyle = '';
+    var amtText = fmtPLN(t.amount);
+    var amtClass = 'amt mono';
+    if(type==='wpływ'){
+      extra = 'na '+esc(t.toAccount||'');
+      amtText = '+'+amtText;
+      amtStyle = 'color:var(--good)';
+    } else if(type==='przelew'){
+      extra = esc(t.account||'')+' → '+esc(t.toAccount||'');
+    } else if(t.account && t.account!=='Karta'){
+      extra = esc(t.account);
+    }
+    var subParts = [];
+    if(extra) subParts.push(extra);
+    if(t.note) subParts.push(esc(t.note));
+    return '<div class="row tap" data-edit="'+t.id+'">'+
+      '<div class="dot" style="'+(type==='wpływ'?'background:var(--good)':(type==='przelew'?'background:var(--muted)':''))+'"></div>'+
+      '<div class="meta"><div class="cat-line">'+catLine+(t.offBudget ? '<span class="badge-off">poza budżetem</span>' : '')+(t.fixedId ? '<span class="badge-off">rachunek</span>' : '')+((t.date && t.date > toISODate(new Date()) && !t.offBudget) ? '<span class="badge-off">zaplanowany</span>' : '')+'</div>'+
+      (subParts.length ? '<div class="sub-line">'+subParts.join(' · ')+'</div>' : '')+'</div>'+
+      '<div class="'+amtClass+'" style="'+amtStyle+'">'+amtText+'</div>'+
+    '</div>';
+  }
+
+  function dayLabel(dateStr){
+    var today = toISODate(new Date());
+    var y = new Date(); y.setDate(y.getDate()-1);
+    if(dateStr===today) return 'Dziś';
+    if(dateStr===toISODate(y)) return 'Wczoraj';
+    return fmtDateShort(dateStr);
+  }
+
+  function renderDashboard(){
+    var s = state.settings;
+    var tab = state.tab || 'start';
+    var stats = computeStats(s, state.transactions);
+    var paydayDay = s.paydayDay || 10;
+    var nudge = computeNudge(state.transactions);
+    var nudgeDismissedUntil = 0;
+    try{ nudgeDismissedUntil = Number(localStorage.getItem('dotrwaj_nudge_dismiss')||0); }catch(e){}
+    var showNudge = nudge && Date.now() > nudgeDismissedUntil;
+
+    var accBalances = computeAccountBalances(state.accounts, state.transactions);
+    var isLiquid = function(a){ return a.name==='Karta' || a.name==='Gotówka w portfelu'; };
+    var haveLiquid = accBalances.some(isLiquid);
+    var liquid = accBalances.filter(isLiquid).reduce(function(x,a){ return x+a.balance; },0);
+    var liquidEnd = computeAccountBalances(state.accounts, state.transactions, stats.cycle).filter(isLiquid).reduce(function(x,a){ return x+a.balance; },0);
+    var fc = computeForecast(s, stats, liquid, state.transactions, haveLiquid ? liquidEnd - liquid : 0);
+    var cashFree = fc.cashAvail;
+    var realFree = haveLiquid ? Math.min(stats.freeSpend, cashFree) : stats.freeSpend;
+    var limitedByCash = haveLiquid && cashFree < stats.freeSpend - 0.005;
+
+    var salaryIn = state.transactions.some(function(t){
+      return t.type==='wpływ' && t.category==='Wynagrodzenie' && txInCycle(t, stats.cycle);
+    });
+    var incomeCats = s.incomeCategories && s.incomeCategories.length ? s.incomeCategories : DEFAULT_INCOME_CATEGORIES;
+    var canPromptSalary = incomeCats.indexOf('Wynagrodzenie')!==-1;
+
+    var todayStr = toISODate(new Date());
+    var soon = new Date(); soon.setHours(0,0,0,0); soon.setDate(soon.getDate()+3);
+    var soonStr = toISODate(soon);
+    stats.upcomingFixed.forEach(function(f){ f.dueStr = fixedDueDate(f, stats.cycle, paydayDay); });
+    var unpaidFixed = stats.upcomingFixed.filter(function(f){ return !f.paid; });
+    var paidFixed = stats.upcomingFixed.filter(function(f){ return f.paid; });
+    var dueSoon = unpaidFixed.filter(function(f){ return f.dueStr && f.dueStr <= soonStr; });
+
+    var html = '';
+    var titles = {start:'Dotrwaj', budzet:'Budżet', historia:'Historia', konta:'Konta'};
+    html += '<div class="topbar"><div class="brand"><h1>'+titles[tab]+'</h1><span class="tag">'+cycleLabel(stats.cycle)+'</span></div>'+
+      '<button class="icon-btn" id="btn-settings" aria-label="Ustawienia">'+ICON.gear+'</button></div>';
+    html += '<main>';
+
+    if(state.txLoadError){
+      html += '<div class="card" style="border-color:var(--danger);color:var(--danger);font-size:13px;">'+
+        'Nie udało się wczytać historii transakcji z bazy — liczby mogą być zaniżone. Odśwież stronę.'+
+      '</div>';
+    }
+
+    var fcBad = haveLiquid && fc.hasLimits && fc.end < -0.005;
+    var fcVeryBad = fcBad && fc.endWithIncome < -0.005;
+    if(tab==='start'){
+      var dailyAmt = realFree>0 ? realFree/stats.daysLeft : 0;
+      var needSalary = !salaryIn && canPromptSalary;
+      var heroTone = needSalary ? 'muted' : ((realFree<0 || fcVeryBad) ? 'danger' : ((dailyAmt < 20 || fcBad) ? 'warn' : 'good'));
+      var stTone = 'good', stText;
+      if(fcVeryBad){ stTone = 'danger'; stText = 'Zabraknie '+fmtPLN0(-fc.end)+' na plan'; }
+      else if(fcBad){ stTone = 'warn'; stText = 'Plan domknie si\u0119, je\u015bli wp\u0142ynie '+fmtPLN0(fc.pendingIncomeSum); }
+      else if(haveLiquid && fc.hasLimits){ stText = 'Po planie zostanie '+fmtPLN0(fc.end); }
+      else { stText = realFree>0 ? ('Oko\u0142o '+fmtPLN0(dailyAmt)+' dziennie') : 'Brak wolnych \u015brodk\u00f3w'; }
+      html += '<div class="card hero hero-'+heroTone+'">'+
+        '<div class="label">Do wyp\u0142aty '+(stats.daysLeft===1 ? '1 dzie\u0144' : stats.daysLeft+' dni')+'</div>'+
+        '<div class="amount mono">'+fmtPLN(realFree)+'</div>'+
+        (needSalary
+          ? '<button type="button" class="st-status info" id="btn-add-salary"><span class="dot"></span><span class="t">Wpisz wyp\u0142at\u0119, kwota jest zani\u017cona</span><span class="go">Wpisz</span></button>'
+          : '<button type="button" class="st-status '+stTone+'" data-goto="budzet"><span class="dot"></span><span class="t">'+stText+'</span><span class="go">Zobacz</span></button>')+
+      '</div>';
+
+      var lastBk = state.settings.lastBackupAt || 0;
+      var needBk = state.transactions.length >= 5 && lastBk < stats.cycle.start.getTime() && !state.backupBannerHidden;
+      if(needBk){
+        html += '<div class="banner warn"><div><b>Zr\u00f3b kopi\u0119 zapasow\u0105.</b> Wpisy s\u0105 tylko w tym telefonie ('+backupLabel(lastBk)+').</div>'+
+          '<button class="banner-btn" data-backup="save" type="button">Zr\u00f3b</button><button class="close" data-backup="later" aria-label="Zamknij">'+ICON.close+'</button></div>';
+      }
+      if(state.sheetSync && state.sheetSync.ok===false){
+        html += '<div class="banner warn"><div><b>Plan nie zosta\u0142 pobrany z arkusza.</b> '+esc(state.sheetSync.text)+'</div><button class="banner-btn" data-goto="budzet">Zobacz</button></div>';
+      }
+
+      html += '<div><div class="quick-title">Szybki wpis</div><div class="quick-grid">'+
+        topCats(4).map(function(c){ return '<button type="button" class="quick-chip" data-quick="'+esc(c)+'">'+esc(c)+'</button>'; }).join('')+
+      '</div></div>';
+
+      if(dueSoon.length){
+        html += '<div class="card"><div class="list">';
+        dueSoon.forEach(function(f){
+          var late = f.dueStr < todayStr;
+          html += '<div class="fixed-row"><div class="name">'+esc(f.name)+'<span class="due'+(late?' late':'')+'">'+(late?'po terminie, ':'')+'do '+fmtDateShort(f.dueStr)+'</span></div>'+
+            '<div class="amt mono">'+fmtPLN(f.amount)+'</div>'+
+            '<button type="button" class="pay-btn" data-toggle-fixed="'+f.id+'">Zap\u0142a\u0107</button></div>';
+        });
+        html += '</div></div>';
+      }
+      if(showNudge){
+        html += '<div class="banner warn"><div>Nic nie wpisa\u0142e\u015b od '+nudge.hours+' godz. Co\u015b umkn\u0119\u0142o?</div>'+
+          '<button class="close" id="btn-dismiss-nudge" aria-label="Zamknij">'+ICON.close+'</button></div>';
+      }
+
+      // Podsumowanie: ile poszlo ponad limity i na kategorie bez limitu w tym cyklu
+      if(fc.hasLimits){
+        var opTotal = fc.overLimitSum + fc.offPlanSum;
+        var opList = function(list, plus){
+          if(!list.length) return '<div class="op-none">Brak</div>';
+          return '<div class="op-list">'+list.map(function(x){
+            return '<div class="op-item"><span>'+esc(x.name)+'</span><span class="mono">'+(plus?'+':'')+fmtPLN(x.val)+'</span></div>';
+          }).join('')+'</div>';
+        };
+        html += '<div class="card"><div class="section-title"><h2>Poza planem</h2><span class="op-total mono'+(opTotal>0.005?' bad':'')+'">'+fmtPLN(opTotal)+'</span></div>';
+        if(opTotal<=0.005){
+          html += '<div class="op-none">Wszystko mie\u015bci si\u0119 w limitach.</div>';
+        } else {
+          html += '<div class="op-sec"><div class="op-head"><span class="dot danger"></span>Ponad limity<span class="mono">'+fmtPLN(fc.overLimitSum)+'</span></div>'+opList(fc.overLimit, true)+'</div>';
+          html += '<div class="op-sec"><div class="op-head"><span class="dot warn"></span>Bez limitu w planie<span class="mono">'+fmtPLN(fc.offPlanSum)+'</span></div>'+opList(fc.offPlan, false)+'</div>';
+        }
+        html += '</div>';
+      }
+
+      var recent5 = state.transactions.slice().sort(function(a,b){ return (b.ts||0)-(a.ts||0); }).slice(0,3);
+      html += '<div class="card"><div class="section-title"><h2>Ostatnie wpisy</h2><button class="link-btn" data-goto="historia">Wszystkie</button></div>';
+      if(!recent5.length){ html += '<div class="empty">Brak wpis\u00f3w. Dodaj pierwszy przyciskiem +.</div>'; }
+      else {
+        html += '<div class="list">';
+        recent5.forEach(function(t){ html += txRowHtml(t).replace('<div class="meta">','<div class="meta"><div class="when">'+dayLabel(t.date)+'</div>'); });
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+
+    if(tab==='budzet'){
+      var bBase = html; html = '';
+      var bFc = '';
+      if(haveLiquid && fc.hasLimits){
+        var fcRow = function(n, v, cls){ return '<div class="fc-row'+(cls?' '+cls:'')+'"><span class="n">'+n+'</span><span class="mono">'+v+'</span></div>'; };
+        var sgn = function(v){ return '<span class="'+(v<-0.005?'fc-neg':'fc-pos')+'">'+fmtPLN(v)+'</span>'; };
+        bFc += '<div class="card hero hero-'+(fcVeryBad?'danger':(fcBad?'warn':'good'))+'"><div class="label">Na koniec cyklu</div><div class="amount mono" style="margin-bottom:12px;">'+fmtPLN(fc.end)+'</div>';
+        bFc += fcRow('Karta i got\u00f3wka', fmtPLN(fc.liquid));
+        if(Math.abs(fc.planned)>0.005) bFc += fcRow('Zaplanowane wpisy do wyp\u0142aty', sgn(fc.planned));
+        if(fc.bills>0.005) bFc += fcRow('Rachunki do op\u0142acenia', '\u2212'+fmtPLN(fc.bills));
+        if(fc.extraBillsSum>0.005) bFc += fcRow('Rachunki przed wyp\u0142at\u0105: '+fcNames(fc.extraBills), '\u2212'+fmtPLN(fc.extraBillsSum));
+        if(fc.pendingSavingsSum>0.005) bFc += fcRow('Do od\u0142o\u017cenia wg planu: '+fcNames(fc.pendingSavings), '\u2212'+fmtPLN(fc.pendingSavingsSum));
+        bFc += fcRow('Zosta\u0142o w limitach', '\u2212'+fmtPLN(fc.toSpend));
+        if(fc.pendingIncomeSum>0.005) bFc += fcRow('Je\u015bli wp\u0142ynie '+fcNames(fc.pendingIncome), sgn(fc.endWithIncome), 'sum');
+        var why = [];
+        if(fc.planLeft!=null) why.push('Plan z arkusza zak\u0142ada\u0142 na koniec: '+fmtPLN(fc.planLeft)+'.');
+        if(fc.overSum>0.005) why.push('Wydatki ponad plan: '+fmtPLN(fc.overSum)+'.');
+        if(fc.overSavingsSum>0.005) why.push('Od\u0142o\u017cone ponad plan: '+fmtPLN(fc.overSavingsSum)+' ('+fcNames(fc.overSavings)+').');
+        if(fc.noTx.length) why.push('Rachunki odhaczone bez wpisu p\u0142atno\u015bci: '+fcNames(fc.noTx)+'. Je\u015bli pieni\u0105dze jeszcze nie zesz\u0142y, odznacz je ni\u017cej.');
+        if(why.length) bFc += '<div class="bud-meta">'+why.join('<br>')+'</div>';
+        bFc += '</div>';
+      }
+      var pct = Math.min(100, (stats.spent/Math.max(1,stats.pool))*100);
+      var markerPct = Math.min(100, (stats.budget/Math.max(1,stats.pool))*100);
+      html += '<div class="card">'+
+        '<div class="section-title"><h2>Ten cykl</h2><button class="link-btn" id="btn-edit-cycle">'+cycleLabel(stats.cycle)+' · zmień daty</button></div>'+
+        (state.editCycle ? (
+          '<div class="lim-due" style="margin-bottom:8px;">Ustaw, kiedy dostałeś wypłatę (początek tego cyklu) i kiedy planujesz następną. Poprzedni cykl skończy się dzień przed początkiem tego.</div>'+
+          '<div class="lim-edit"><label>Ten cykl zaczął się</label><input id="cyc-start" type="date" value="'+stats.startStr+'" style="width:160px"></div>'+
+          '<div class="lim-edit"><label>Następny zacznie się</label><input id="cyc-next" type="date" value="'+stats.endStr+'" style="width:160px"></div>'+
+          '<button class="btn" id="btn-save-cycle">Zapisz daty</button><button class="btn ghost" id="btn-cancel-cycle">Anuluj</button>'
+        ) : '')+
+        '<div class="bud-line"><span>Wydano</span><span class="mono">'+fmtPLN(stats.spent)+' z '+fmtPLN(stats.budget)+'</span></div>'+
+        '<div class="gauge-track"><div class="gauge-fill '+stats.status+'" style="width:'+pct+'%"></div>'+
+          '<div class="gauge-marker" style="left:'+markerPct+'%"></div></div>'+
+        '<div class="bud-meta">'+
+          (stats.extraIncome>0 ? 'budżet '+fmtPLN(stats.budget-stats.extraIncome)+' + wpływy '+fmtPLN(stats.extraIncome)+' · ' : '')+
+          'bufor '+fmtPLN(stats.buffer)+': '+stats.bufferState.label+
+        '</div>'+
+        (state.confirmEndCycle
+          ? '<div class="lim-due" style="margin-top:12px;color:var(--ink);">Zako\u0144czy\u0107 cykl, kt\u00f3ry trwa od '+fmtDateShort(stats.startStr)+'? Wszystko wpisane do tej chwili zostaje w nim, a od teraz liczy si\u0119 nowy cykl.</div>'+
+            '<button class="btn" id="btn-end-yes" type="button" style="margin-top:10px;">Tak, zako\u0144cz cykl</button>'+
+            '<button class="btn ghost" id="btn-end-no" type="button" style="margin-top:8px;">Anuluj</button>'
+          : '<button class="btn secondary" id="btn-end-cycle" type="button" style="margin-top:12px;"'+(state.endingCycle ? ' disabled' : '')+'>'+(state.endingCycle ? 'Zapisywanie\u2026' : 'Zako\u0144cz cykl teraz')+'</button>')+
+        '<button class="btn ghost" id="btn-sheet-sync" style="margin-top:8px;"'+(state.sheetSync && state.sheetSync.busy ? ' disabled' : '')+'>Wczytaj plan z pliku</button>'+
+        (state.sheetSync ? '<div class="lim-due" id="sheet-sync-msg" style="margin-top:10px;'+(state.sheetSync.ok===false ? 'color:var(--danger);' : '')+'">'+esc(state.sheetSync.text)+
+          (state.sheetSync.busy ? '' : ' <button class="link-btn" id="btn-sheet-sync-close">Ukryj</button>')+'</div>' : '')+
+      '</div>';
+      var bCycle = html; html = '';
+
+      var limits = stats.limits || {};
+      var fixedOnlyCats = {};
+      Object.keys(stats.catFixedPaid).concat(Object.keys(stats.catFixedDue)).forEach(function(k){ if(!(limits[k]>0)) fixedOnlyCats[k]=true; });
+      var limNames = Object.keys(stats.catSpent).filter(function(k){ return !fixedOnlyCats[k]; })
+        .concat(Object.keys(limits).filter(function(k){ return limits[k]>0; }))
+        .filter(function(v,i,a){ return a.indexOf(v)===i; });
+      var limRows = limNames.map(function(c){
+        var lim = limits[c]||0;
+        var sp = (stats.catSpent[c]||0) + (stats.catFixedPaid[c]||0);
+        var due = stats.catFixedDue[c]||0;
+        return { name:c, lim:lim, spent:sp, due:due, ratio: lim>0 ? (sp+due)/lim : ((sp+due)>0 ? 99 : 0), spentRatio: lim>0 ? sp/lim : (sp>0 ? 99 : 0) };
+      }).filter(function(r){ return r.lim>0 || r.spent>0 || r.due>0; })
+        .sort(function(a,b){ return b.ratio-a.ratio || b.spent-a.spent; });
+      if(limRows.length){
+        html += '<div class="card"><div class="section-title"><h2>Limity</h2><button class="link-btn" id="btn-edit-limits">Zmień limity</button></div>';
+        if(state.limDraft){
+          var allCats = flattenGroups(s.categories||DEFAULT_CATEGORY_GROUPS).filter(function(c){ return !fixedOnlyCats[c] || state.limDraft[c]>0; });
+          var dsum = Object.keys(state.limDraft).reduce(function(a,k){ return a+(state.limDraft[k]||0); },0);
+          html += '<div class="lim-due" style="margin-bottom:8px;">Limity na cykl '+cycleLabel(stats.cycle)+'. Puste lub 0 = brak limitu. Suma: <span id="lim-sum">'+fmtPLN(dsum)+'</span></div>';
+          allCats.forEach(function(c){
+            html += '<div class="lim-edit"><label>'+esc(c)+'</label><input class="mono" data-limd="'+esc(c)+'" type="number" inputmode="decimal" min="0" step="10" value="'+(state.limDraft[c]||'')+'" placeholder="0"></div>';
+          });
+          html += '<button class="btn" id="btn-save-limits">Zapisz limity</button><button class="btn ghost" id="btn-cancel-limits">Anuluj</button>';
+          limRows = [];
+        }
+        var limRowHtml = function(r){
+          var spPct = r.lim>0 ? Math.min(100, Math.round(r.spentRatio*100)) : 100;
+          var duePct = r.lim>0 ? Math.max(0, Math.min(100-spPct, Math.round(r.ratio*100)-spPct)) : 0;
+          var tone = r.ratio>1 ? 'danger' : (r.ratio>=0.8 ? 'warn' : 'good');
+          var left = r.lim - r.spent - r.due;
+          var nums = left>=0 ? 'zosta\u0142o '+fmtPLN(left) : 'ponad o '+fmtPLN(-left);
+          return '<div class="lim-row" data-lim-cat="'+esc(r.name)+'">'+
+            '<div class="lim-top"><span>'+esc(r.name)+'</span><span class="nums mono'+(left<0?' over':'')+'">'+nums+'</span></div>'+
+            '<div class="lim-bar"><div class="'+tone+'" style="width:'+spPct+'%;float:left"></div>'+
+            (duePct>0 ? '<div class="'+tone+'" style="width:'+duePct+'%;float:left;opacity:.35"></div>' : '')+'</div>'+
+            '<div class="lim-due">'+fmtPLN(r.spent)+' z '+fmtPLN(r.lim)+(r.due>0 ? ', w tym rachunek do op\u0142acenia '+fmtPLN(r.due) : '')+'</div>'+
+          '</div>';
+        };
+        var limGroup = function(title, tone, rows, collapse){
+          if(!rows.length) return;
+          html += '<div class="grp-head '+tone+'"><span class="dot"></span>'+title+': '+rows.length+'</div>';
+          var show = (collapse && !state.showAllOk) ? rows.slice(0,3) : rows;
+          show.forEach(function(r){ html += limRowHtml(r); });
+          if(collapse && rows.length>3) html += '<button class="btn secondary" id="btn-toggle-ok" type="button" style="margin-top:10px;">'+(state.showAllOk ? 'Zwi\u0144' : 'Poka\u017c pozosta\u0142e '+(rows.length-3))+'</button>';
+        };
+        limGroup('Przekroczone', 'danger', limRows.filter(function(r){ return r.lim>0 && r.ratio>1; }), false);
+        limGroup('Blisko limitu', 'warn', limRows.filter(function(r){ return r.lim>0 && r.ratio<=1 && r.ratio>=0.8; }), false);
+        limGroup('W normie', 'good', limRows.filter(function(r){ return r.lim>0 && r.ratio<0.8; }), true);
+        var gOff = limRows.filter(function(r){ return !(r.lim>0); });
+        if(gOff.length){
+          html += '<div class="grp-head warn"><span class="dot"></span>Poza planem: '+fmtPLN(gOff.reduce(function(a,r){ return a+r.spent+r.due; },0))+'</div>';
+          gOff.forEach(function(r){
+            html += '<div class="lim-row off" data-lim-cat="'+esc(r.name)+'"><div class="lim-top"><span>'+esc(r.name)+'</span><span class="nums mono">'+fmtPLN(r.spent+r.due)+'</span></div></div>';
+          });
+        }
+        if(stats.offBudgetSpent>0){
+          html += '<div class="lim-due" style="margin-top:10px;">Poza budżetem w tym cyklu: '+fmtPLN(stats.offBudgetSpent)+' (nie wlicza się)</div>';
+        }
+        html += '</div>';
+      }
+      var bLimits = html; html = '';
+
+      var fixedDueLabel = function(f){
+        return f.repeat==='interval' ? ('co '+f.intervalDays+' dni · nast. '+fmtDateShort(f.nextStr)) : ('do '+fmtDateShort(f.dueStr));
+      };
+      var unpaidSum = unpaidFixed.reduce(function(x,f){ return x+(f.amount||0); },0);
+      html += '<div class="card"><div class="section-title"><h2>Rachunki stałe</h2><span class="hint">'+paidFixed.length+'/'+stats.upcomingFixed.length+' opłacone'+(unpaidSum>0?' · zostało '+fmtPLN(unpaidSum):'')+'</span></div>';
+      if(!stats.upcomingFixed.length){
+        html += '<div class="empty">Brak stałych wydatków — dodaj je w ustawieniach.</div>';
+      } else if(!unpaidFixed.length){
+        html += '<div class="empty">Wszystko opłacone w tym cyklu.</div>';
+      } else {
+        html += '<div class="list">';
+        unpaidFixed.slice().sort(function(a,b){ return (a.dueStr||'').localeCompare(b.dueStr||''); }).forEach(function(f){
+          var late = f.dueStr && f.dueStr < todayStr;
+          html += '<div class="fixed-row">'+
+            '<div class="name">'+esc(f.name)+'<span class="due'+(late?' late':'')+'">'+fixedDueLabel(f)+(late?', po terminie':'')+'</span></div>'+
+            '<div class="amt mono">'+fmtPLN(f.amount)+'</div>'+
+            '<button type="button" class="pay-btn" data-toggle-fixed="'+f.id+'">Zap\u0142a\u0107</button>'+
+          '</div>';
+        });
+        html += '</div>';
+      }
+      if(paidFixed.length){
+        html += '<button class="link-toggle" id="btn-toggle-paid-fixed" type="button">'+(state.showPaidFixed?'Ukryj opłacone':'Pokaż opłacone ('+paidFixed.length+')')+'</button>';
+        if(state.showPaidFixed){
+          html += '<div class="list">';
+          paidFixed.forEach(function(f){
+            html += '<div class="fixed-row paid">'+
+              '<button class="check on" data-toggle-fixed="'+f.id+'">'+ICON.check+'</button>'+
+              '<div class="name">'+esc(f.name)+'<span class="due">'+fixedDueLabel(f)+'</span></div>'+
+              '<div class="amt mono">'+fmtPLN(f.amount)+'</div>'+
+            '</div>';
+          });
+          html += '</div>';
+        }
+      }
+      html += '</div>';
+      html = bBase + bFc + html + bLimits + bCycle;
+    }
+
+    if(tab==='historia'){
+      var searchQ = state.searchQuery || '';
+      var filterCat = state.filterCategory || '';
+      var catLookup = categoryGroupLookup(s.categories);
+      var groupToCats = {};
+      state.transactions.forEach(function(t){
+        if(!t.category) return;
+        var g = catLookup[t.category] || 'Inne';
+        if(!groupToCats[g]) groupToCats[g] = [];
+        if(groupToCats[g].indexOf(t.category)===-1) groupToCats[g].push(t.category);
+      });
+      var filterOptionsHtml = '<option value="">Wszystkie kategorie</option>';
+      var knownGroupOrder = (s.categories||[]).map(function(g){return g.name;});
+      Object.keys(groupToCats).sort(function(a,b){
+        var ia = knownGroupOrder.indexOf(a), ib = knownGroupOrder.indexOf(b);
+        if(ia===-1) ia = 999; if(ib===-1) ib = 999;
+        return ia-ib;
+      }).forEach(function(g){
+        filterOptionsHtml += '<optgroup label="'+esc(g)+'">';
+        groupToCats[g].sort().forEach(function(c){
+          filterOptionsHtml += '<option value="'+esc(c)+'"'+(c===filterCat?' selected':'')+'>'+esc(c)+'</option>';
+        });
+        filterOptionsHtml += '</optgroup>';
+      });
+
+      var pool2 = state.transactions.slice();
+      if(searchQ){
+        var qLower = searchQ.toLowerCase();
+        pool2 = pool2.filter(function(t){
+          return (t.category||'').toLowerCase().indexOf(qLower)!==-1 || (t.note||'').toLowerCase().indexOf(qLower)!==-1;
+        });
+      }
+      if(filterCat){ pool2 = pool2.filter(function(t){ return t.category===filterCat; }); }
+      var cycleOnly = !!(filterCat && state.filterCycleOnly);
+      if(cycleOnly){ pool2 = pool2.filter(function(t){ return txInCycle(t, stats.cycle) && (t.type||'wydatek')==='wydatek'; }); }
+      var histAcc = state.histAcc || '';
+      if(histAcc){
+        pool2 = pool2.filter(function(t){
+          var ty = t.type||'wydatek';
+          if(ty==='wydatek') return (t.account || (t.method==='gotówka' ? 'Gotówka w portfelu' : 'Karta'))===histAcc;
+          if(ty==='wpływ') return t.toAccount===histAcc;
+          return t.account===histAcc || t.toAccount===histAcc;
+        });
+      }
+      var list = pool2.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||'') || (b.ts||0)-(a.ts||0); }).slice(0, 300);
+
+      html += '<div class="hist-tools">'+
+        '<div class="field"><input id="f-search" type="text" placeholder="Szukaj po kategorii lub notatce…" value="'+esc(searchQ)+'"></div>'+
+        '<div class="field"><select id="f-filter-cat">'+filterOptionsHtml+'</select></div>'+
+        '<div class="pill-toggle small" id="f-hist-acc">'+
+          [['','Wszystko'],['Karta','Karta'],['Gotówka w portfelu','Gotówka']].concat((histAcc && histAcc!=='Karta' && histAcc!=='Gotówka w portfelu') ? [[histAcc, histAcc]] : []).map(function(o){
+            return '<button type="button" data-hacc="'+esc(o[0])+'" class="'+(histAcc===o[0]?'active':'')+'">'+esc(o[1])+'</button>';
+          }).join('')+
+        '</div>'+
+      '</div>';
+      if(histAcc){
+        var accB = accBalances.filter(function(a){ return a.name===histAcc; })[0];
+        if(accB) html += '<div class="filter-chip"><span>Stan w aplikacji: <b class="mono">'+fmtPLN(accB.balance)+'</b></span><button id="btn-rec-go" data-acc="'+esc(histAcc)+'" type="button">Uzgodnij saldo</button></div>';
+      }
+      if(cycleOnly){
+        var cycSum = list.reduce(function(a,t){ return a+(t.offBudget?0:(t.amount||0)); },0);
+        html += '<div class="filter-chip"><span>'+esc(filterCat)+' · ten cykl · razem '+fmtPLN(cycSum)+'</span><button id="btn-clear-filter" type="button">Wyczyść</button></div>';
+      }
+      if(!list.length){
+        html += '<div class="card"><div class="empty">Brak wpisów.</div></div>';
+      } else {
+        var curDay = null;
+        html += '<div class="card hist-card">';
+        list.forEach(function(t){
+          if(t.date!==curDay){
+            if(curDay!==null) html += '</div>';
+            curDay = t.date;
+            var daySum = list.filter(function(x){ return x.date===curDay && (x.type||'wydatek')==='wydatek'; }).reduce(function(a,x){ return a+(x.amount||0); },0);
+            html += '<div class="day-head"><span>'+dayLabel(curDay)+'</span>'+(daySum>0?'<span class="mono">−'+fmtPLN(daySum)+'</span>':'')+'</div><div class="list">';
+          }
+          var rowH = txRowHtml(t);
+          if(histAcc && (t.type==='przelew')){
+            var inn = t.toAccount===histAcc;
+            rowH = rowH.replace('<div class="amt mono" style="">'+fmtPLN(t.amount), '<div class="amt mono" style="'+(inn?'color:var(--good)':'')+'">'+(inn?'+':'−')+fmtPLN(t.amount));
+          }
+          html += rowH;
+        });
+        html += '</div></div>';
+      }
+    }
+
+    if(tab==='konta'){
+      var groups = {}; var groupOrder = [];
+      accBalances.forEach(function(a){
+        var g = a.group || 'Konta';
+        if(!groups[g]){ groups[g]=[]; groupOrder.push(g); }
+        groups[g].push(a);
+      });
+      var total = accBalances.reduce(function(x,a){ return x+a.balance; },0);
+      html += '<div class="card hero"><div class="label">Wszystko razem</div><div class="amount mono">'+fmtPLN(total)+'</div></div>';
+      groupOrder.forEach(function(g, gi){
+        var sub = groups[g].reduce(function(x,a){return x+a.balance;},0);
+        var open = gi===0 || (state.openAccGroups && state.openAccGroups[g]);
+        html += '<div class="card"><button class="acc-head" data-acc-group="'+esc(g)+'"><span>'+esc(g)+'</span><span class="mono">'+fmtPLN(sub)+(gi===0?'':' '+(open?'▴':'▾'))+'</span></button>';
+        if(open){
+          html += '<div class="list">';
+          groups[g].forEach(function(a){
+            if(state.recAcc===a.name){
+              html += '<div class="row" style="flex-direction:column;align-items:stretch;gap:8px;"><div class="cat-line">'+esc(a.name)+' · w aplikacji '+fmtPLN(a.balance)+'</div>'+
+                '<input class="mono" id="rec-real" type="number" step="0.01" inputmode="decimal" placeholder="Ile naprawdę masz (z banku / z portfela)">'+
+                '<div class="hint" id="rec-diff">Wpisz prawdziwe saldo, a pokażę różnicę.</div>'+
+                '<div style="display:flex;gap:8px;"><button class="btn" id="rec-save" data-bal="'+a.balance+'" data-acc="'+esc(a.name)+'" style="flex:1">Wyrównaj</button><button class="btn secondary" id="rec-cancel" style="flex:1">Anuluj</button></div></div>';
+            } else {
+              html += '<div class="row tap" data-acc-hist="'+esc(a.name)+'"><div class="meta"><div class="cat-line">'+esc(a.name)+'</div><div class="sub-line">Historia konta</div></div><div class="amt mono">'+fmtPLN(a.balance)+'</div></div>';
+            }
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+      });
+      if(!accBalances.length) html += '<div class="card"><div class="empty">Brak kont — dodaj je w ustawieniach.</div></div>';
+    }
+
+    html += '</main>';
+    var tabs = [['start','Start','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'],
+                ['budzet','Bud\u017cet','M4 20V10M10 20V4M16 20v-7M22 20H2'],
+                ['historia','Historia','M4 6h16M4 12h16M4 18h10'],
+                ['konta','Konta','M3 7h18v12H3zM3 11h18M7 15h3']];
+    var tabBtn = function(t){
+      return '<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'active':'')+'">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+t[2]+'"/></svg>'+
+        '<span>'+t[1]+'</span></button>';
+    };
+    html += '<nav class="tabbar">'+tabBtn(tabs[0])+tabBtn(tabs[1])+
+      '<button class="tab-plus" id="btn-add" aria-label="Dodaj wpis">'+ICON.plus+'</button>'+
+      tabBtn(tabs[2])+tabBtn(tabs[3])+'</nav>';
+    html += sheetHtml();
+
+    app.innerHTML = html;
+    wireDashboard();
+  }
+
+  function sheetHtml(){
+    var s = state.settings;
+    var editing = state.editingTx;
+    var type = state.sheetType || 'wydatek';
+    var draft = state.sheetDraft;
+    var catGroups = (s.categories && s.categories.length) ? s.categories : DEFAULT_CATEGORY_GROUPS;
+    var flatExpenseCats = flattenGroups(catGroups);
+    var incomeCats = s.incomeCategories && s.incomeCategories.length ? s.incomeCategories : DEFAULT_INCOME_CATEGORIES;
+    var accountNames = (state.accounts||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0);}).map(function(a){return a.name;});
+    if(!accountNames.length) accountNames = ['Karta','Gotówka w portfelu'];
+
+    var amount = draft ? draft.amount : (editing ? editing.amount : '');
+    var method = (!draft && editing) ? (editing.method||'karta') : 'karta';
+    var defaultCat = type==='wpływ' ? incomeCats[0] : flatExpenseCats[0];
+    var category = (!draft && editing && editing.type===type) ? editing.category : defaultCat;
+    if(!editing && state.sheetPreset && state.sheetPreset.category && type==='wpływ' && incomeCats.indexOf(state.sheetPreset.category)!==-1) category = state.sheetPreset.category;
+    var date = draft ? draft.date : (editing ? editing.date : toISODate(new Date()));
+    var note = draft ? draft.note : (editing ? (editing.note||'') : '');
+    var todayStr = toISODate(new Date());
+    var curCyc = getCycle((state.settings&&state.settings.paydayDay)||10, new Date());
+    var prevLastD = new Date(curCyc.start.getTime()-86400000);
+    var prevLastStr = toISODate(prevLastD);
+    var prevLastLabel = ('0'+prevLastD.getDate()).slice(-2)+'.'+('0'+(prevLastD.getMonth()+1)).slice(-2);
+    var account = (!draft && editing && editing.type===type) ? (editing.account||accountNames[0]) : accountNames[0];
+    var toAccount = (!draft && editing && editing.type===type) ? (editing.toAccount||accountNames[1]||accountNames[0]) : (type==='wpływ' && accountNames.indexOf('Karta')!==-1 ? 'Karta' : (accountNames[1]||accountNames[0]));
+
+    var accOptsFrom = accountNames.map(function(n){ return '<option value="'+esc(n)+'"'+(n===account?' selected':'')+'>'+esc(n)+'</option>'; }).join('');
+    var accOptsTo = accountNames.map(function(n){ return '<option value="'+esc(n)+'"'+(n===toAccount?' selected':'')+'>'+esc(n)+'</option>'; }).join('');
+
+    var typeToggle = '<div class="field"><label>Typ</label><div class="pill-toggle" id="f-type">'+
+      '<button type="button" data-t="wydatek" class="'+(type==='wydatek'?'active':'')+'">Wydatek</button>'+
+      '<button type="button" data-t="wpływ" class="'+(type==='wpływ'?'active':'')+'">Wpływ</button>'+
+      '<button type="button" data-t="przelew" class="'+(type==='przelew'?'active':'')+'">Przelew</button>'+
+    '</div></div>';
+
+    if(!editing && type==='wydatek'){
+      category = (state.sheetPreset && state.sheetPreset.category && flatExpenseCats.indexOf(state.sheetPreset.category)!==-1) ? state.sheetPreset.category : '';
+    }
+    var body = '', moreHtml = '', moreOpen = false;
+    if(type==='wydatek'){
+      var groupedHtml = catGroups.map(function(g){
+        var btns = (g.items||[]).map(function(c){
+          return '<button type="button" data-cat="'+esc(c)+'" class="'+(c===category?'active':'')+'">'+esc(c)+'</button>';
+        }).join('');
+        if(!btns) return '';
+        return '<div class="cat-group"><div class="cat-group-label">'+esc(g.name)+'</div><div class="cat-chooser">'+btns+'</div></div>';
+      }).join('');
+      var payAcc = (!draft && editing && editing.type===type)
+        ? (editing.account || (editing.method==='got\u00f3wka' ? 'Got\u00f3wka w portfelu' : 'Karta'))
+        : (accountNames.indexOf('Karta')!==-1 ? 'Karta' : accountNames[0]);
+      var payOpts = accountNames.map(function(n){ return '<option value="'+esc(n)+'"'+(n===payAcc?' selected':'')+'>'+esc(n)+'</option>'; }).join('');
+      var offB = (!draft && editing && editing.type===type) ? !!editing.offBudget : false;
+      var payOther = payAcc!=='Karta' && payAcc!=='Got\u00f3wka w portfelu';
+      body += '<div class="seg3" id="f-pay-seg">'+
+        '<button type="button" data-pay-acc="Karta" class="'+(payAcc==='Karta'?'active':'')+'">Karta</button>'+
+        '<button type="button" data-pay-acc="Got\u00f3wka w portfelu" class="'+(payAcc==='Got\u00f3wka w portfelu'?'active':'')+'">Got\u00f3wka</button>'+
+        '<button type="button" data-pay-acc="" class="'+(payOther?'active':'')+'">Inne konto</button></div>'+
+        '<div class="field" id="pay-other"'+(payOther?'':' hidden')+'><select id="f-pay-account">'+payOpts+'</select></div>';
+      var top6 = topCats(6);
+      if(category && top6.indexOf(category)===-1) top6 = [category].concat(top6.slice(0,5));
+      body += '<div class="sheet-sub"><span>Kategoria</span><button type="button" class="link-btn" id="btn-all-cats">Wszystkie</button></div>'+
+        '<div class="cat-top">'+top6.map(function(c){ return '<button type="button" data-cat="'+esc(c)+'" class="'+(c===category?'active':'')+'">'+esc(c)+'</button>'; }).join('')+'</div>'+
+        '<div id="all-cats" hidden style="margin-top:12px;">'+groupedHtml+'</div>';
+      moreHtml = '<label class="off-budget"><input type="checkbox" id="f-off-budget"'+(offB?' checked':'')+'>'+
+        '<span>Poza bud\u017cetem<small>Zejdzie z konta, ale nie odejmie od wolnych \u015brodk\u00f3w (np. zakup ze Self bankingu)</small></span></label>';
+      if(offB) moreOpen = true;
+    } else if(type==='wp\u0142yw'){
+      var incBtns = incomeCats.map(function(c){
+        return '<button type="button" data-cat="'+esc(c)+'" class="'+(c===category?'active':'')+'">'+esc(c)+'</button>';
+      }).join('');
+      body += '<div class="field"><label>Kategoria</label><div class="cat-chooser" id="f-cats">'+incBtns+'</div></div>';
+      body += '<div class="field"><label>Na konto</label><select id="f-to-account">'+accOptsTo+'</select></div>';
+      // kwota z faktury: od niej Dotrwaj sam dopisze wydatek Ryczalt 8,5% (kategoria Podatki)
+      var invVal = (!draft && editing && editing.type===type && editing.invoiceAmount>0) ? editing.invoiceAmount : '';
+      body += '<div class="field"><label>W tym z faktury (zł)</label><input id="f-invoice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="'+invVal+'">'+
+        '<div class="hint" style="display:block;margin-top:6px;font-size:14px;color:var(--muted);">Od tej kwoty dopiszę wydatek Ryczałt 8,5% (Podatki). Puste = bez faktury.</div></div>';
+    } else {
+      body += '<div class="field"><label>Z konta</label><select id="f-account">'+accOptsFrom+'</select></div>';
+      body += '<div class="field"><label>Na konto</label><select id="f-to-account">'+accOptsTo+'</select></div>';
+    }
+
+    var kpKeys = ['1','2','3','4','5','6','7','8','9',',','0','del'];
+    return '<div class="sheet-backdrop" id="sheet-backdrop">'+
+      '<div class="sheet">'+
+        '<div class="sheet-head">'+typeToggle+
+          '<button class="close-x" id="btn-close-sheet" aria-label="Zamknij">'+ICON.close+'</button>'+
+        '</div>'+
+        '<div class="amt-big mono" id="amt-display">0 z\u0142</div>'+
+        '<input id="f-amount" type="hidden" value="'+(amount||'')+'">'+
+        '<div class="note-row"><input id="f-note" type="text" maxlength="120" autocomplete="off" placeholder="Notatka: co to jest?" value="'+esc(note)+'">'+
+          '<button type="button" class="date-chip" id="btn-date-toggle" aria-label="Zmie\u0144 dat\u0119">'+dayLabel(date)+'</button></div>'+
+        '<div class="field" id="date-wrap"'+(date!==todayStr ? '' : ' hidden')+'><input id="f-date" type="date" value="'+date+'">'+
+          '<div class="date-quick" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">'+
+            '<button type="button" class="btn ghost" style="width:auto;padding:8px 12px;font-size:14px;" data-qdate="'+todayStr+'">Dzi\u015b</button>'+
+            '<button type="button" class="btn ghost" style="width:auto;padding:8px 12px;font-size:14px;" data-qdate="'+prevLastStr+'">Poprzedni cykl ('+prevLastLabel+')</button>'+
+          '</div>'+
+          '<div class="hint" id="date-cycle-hint" style="display:block;margin-top:6px;font-size:14px;color:var(--muted);"></div>'+
+        '</div>'+
+        body+
+        '<div class="kp">'+kpKeys.map(function(k){ return '<button type="button" data-kp="'+k+'"'+(k==='del' ? ' aria-label="Usu\u0144 cyfr\u0119"' : '')+'>'+(k==='del' ? '\u232b' : k)+'</button>'; }).join('')+'</div>'+
+        '<button class="btn off" id="btn-save-tx" type="button">Wpisz kwot\u0119</button>'+
+        (moreHtml ? '<button type="button" class="link-toggle" id="btn-more">Opcje</button><div id="more-wrap"'+(moreOpen ? '' : ' hidden')+'>'+moreHtml+'</div>' : '')+
+        (editing ? '<button class="btn ghost" id="btn-cancel-edit">Anuluj</button>' : '')+
+        (editing ? '<div id="del-wrap"><button class="btn ghost danger-text" id="btn-del-tx" type="button">Usu\u0144 wpis</button></div>' : '')+
+      '</div>'+
+    '</div>';
+  }
+
+  function wireDashboard(){
+    var el = document.getElementById('btn-settings');
+    if(el) el.onclick = renderSettings;
+    var dn = document.getElementById('btn-dismiss-nudge');
+    if(dn) dn.onclick = function(){
+      try{ localStorage.setItem('dotrwaj_nudge_dismiss', String(Date.now()+6*3600000)); }catch(e){}
+      render();
+    };
+    app.querySelectorAll('[data-toggle-fixed]').forEach(function(btn){
+      btn.onclick = function(){
+        var id = btn.getAttribute('data-toggle-fixed');
+        if(btn.classList.contains('on')){ toggleFixed(id); return; }
+        var row = btn.closest('.fixed-row');
+        var old = row.parentNode.querySelector('.pay-choice'); if(old) old.remove();
+        var box = document.createElement('div');
+        box.className = 'pay-choice';
+        box.innerHTML = '<span>Zapłacone z:</span>'+
+          '<button data-pay="Karta">Karta</button>'+
+          '<button data-pay="Gotówka w portfelu">Gotówka</button>';
+        row.insertAdjacentElement('afterend', box);
+        box.querySelectorAll('[data-pay]').forEach(function(b){
+          b.onclick = function(){ toggleFixed(id, b.getAttribute('data-pay')); };
+        });
+      };
+    });
+    var togglePaidBtn = document.getElementById('btn-toggle-paid-fixed');
+    if(togglePaidBtn) togglePaidBtn.onclick = function(){ state.showPaidFixed = !state.showPaidFixed; renderDashboard(); };
+    app.querySelectorAll('[data-edit]').forEach(function(btn){
+      btn.onclick = function(){
+        var id = btn.getAttribute('data-edit');
+        var tx = state.transactions.find(function(t){ return t.id===id; });
+        state.editingTx = tx;
+        state.sheetType = (tx && tx.type) || 'wydatek';
+        state.sheetDraft = null;
+        openSheet();
+      };
+    });
+    app.querySelectorAll('[data-del]').forEach(function(btn){
+      btn.onclick = function(){
+        var row = btn.closest('.row');
+        var actions = row.querySelector('[data-actions]');
+        actions.innerHTML = '<div class="confirm-del">Usunąć?'+
+          '<button data-yes>Tak</button><button data-no>Nie</button></div>';
+        actions.querySelector('[data-yes]').onclick = function(){ deleteTx(btn.getAttribute('data-del')); };
+        actions.querySelector('[data-no]').onclick = function(){ renderDashboard(); };
+      };
+    });
+    app.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick = function(){ setTab(b.getAttribute('data-tab')); }; });
+    app.querySelectorAll('[data-goto]').forEach(function(b){ b.onclick = function(){ setTab(b.getAttribute('data-goto')); }; });
+    app.querySelectorAll('[data-acc-group]').forEach(function(b){ b.onclick = function(){ var g=b.getAttribute('data-acc-group'); state.openAccGroups[g]=!state.openAccGroups[g]; renderDashboard(); }; });
+    app.querySelectorAll('[data-rec]').forEach(function(b){ b.onclick = function(){ state.recAcc = b.getAttribute('data-rec'); renderDashboard(); }; });
+    // klik w konto = historia tylko tego konta
+    app.querySelectorAll('[data-acc-hist]').forEach(function(r){
+      r.onclick = function(){ state.histAcc = r.getAttribute('data-acc-hist'); state.filterCategory = ''; state.filterCycleOnly = false; state.searchQuery = ''; setTab('historia'); };
+    });
+    // uzgadnianie salda przeniesione do historii konta
+    var recGo = document.getElementById('btn-rec-go');
+    if(recGo) recGo.onclick = function(){
+      var n = recGo.getAttribute('data-acc');
+      var acc = (state.accounts||[]).filter(function(x){ return x.name===n; })[0];
+      state.openAccGroups[(acc && acc.group) || 'Konta'] = true;
+      state.recAcc = n;
+      setTab('konta');
+    };
+    var recCancel = document.getElementById('rec-cancel');
+    if(recCancel) recCancel.onclick = function(){ state.recAcc = null; renderDashboard(); };
+    var recReal = document.getElementById('rec-real'), recSave = document.getElementById('rec-save');
+    if(recReal && recSave){
+      var recBal = parseFloat(recSave.getAttribute('data-bal'))||0;
+      recReal.oninput = function(){
+        var v = parseFloat(String(recReal.value).replace(',','.'));
+        var el = document.getElementById('rec-diff');
+        if(isNaN(v)){ el.textContent = 'Wpisz prawdziwe saldo, a pokażę różnicę.'; return; }
+        var diff = Math.round((v-recBal)*100)/100;
+        el.textContent = Math.abs(diff)<0.005 ? 'Zgadza się, nic do poprawy.' : (diff<0 ? 'W aplikacji jest za dużo o '+fmtPLN(-diff)+'. Dodam korektę −'+fmtPLN(-diff)+' (poza budżetem).' : 'W aplikacji brakuje '+fmtPLN(diff)+'. Dodam korektę +'+fmtPLN(diff)+' (poza budżetem).');
+      };
+      recSave.onclick = function(){
+        var v = parseFloat(String(recReal.value).replace(',','.'));
+        if(isNaN(v)){ recReal.focus(); return; }
+        var diff = Math.round((v-recBal)*100)/100;
+        var accName = recSave.getAttribute('data-acc');
+        state.recAcc = null;
+        if(Math.abs(diff)<0.005){ renderDashboard(); return; }
+        var now = Date.now();
+        var payload = { type: diff<0 ? 'wydatek' : 'wpływ', amount: Math.abs(diff), category:'Korekta salda', date:toISODate(new Date()), note:'Uzgodnienie z prawdziwym saldem', ts:now, offBudget:true };
+        if(diff<0){ payload.account = accName; payload.method = accName==='Gotówka w portfelu' ? 'gotówka' : 'karta'; }
+        else { payload.toAccount = accName; }
+        var id = 'rec-'+now;
+        state.transactions = [Object.assign({id:id}, payload)].concat(state.transactions);
+        renderDashboard();
+        db.collection('transactions').doc(id).set(payload).catch(function(){ showToast('Nie uda\u0142o si\u0119 zapisa\u0107 korekty.'); });
+      };
+    }
+    app.querySelectorAll('[data-quick]').forEach(function(b){
+      b.onclick = function(){ state.editingTx = null; state.sheetType = 'wydatek'; state.sheetDraft = null; state.sheetPreset = {category:b.getAttribute('data-quick')}; openSheet(); };
+    });
+    var tokBtn = document.getElementById('btn-toggle-ok');
+    if(tokBtn) tokBtn.onclick = function(){ state.showAllOk = !state.showAllOk; renderDashboard(); };
+    var salBtn = document.getElementById('btn-add-salary');
+    if(salBtn) salBtn.onclick = function(){ state.editingTx = null; state.sheetType = 'wpływ'; state.sheetDraft = null; state.sheetPreset = {category:'Wynagrodzenie'}; openSheet(); };
+    var endCyc = document.getElementById('btn-end-cycle');
+    if(endCyc) endCyc.onclick = function(){ state.confirmEndCycle = true; renderDashboard(); };
+    var endNo = document.getElementById('btn-end-no');
+    if(endNo) endNo.onclick = function(){ state.confirmEndCycle = false; renderDashboard(); };
+    var endYes = document.getElementById('btn-end-yes');
+    if(endYes) endYes.onclick = function(){
+      var pd = state.settings.paydayDay || 10;
+      var now = new Date();
+      var mk = cycleMonthKey(pd, now);
+      var list = (state.settings.cycleStarts || []).filter(function(x){ return cycleMonthKey(pd, fromISODate(String(x).split('@')[0])) !== mk; });
+      list.push(toISODate(now)+'@'+now.getTime());
+      list.sort();
+      state.confirmEndCycle = false; state.endingCycle = true; renderDashboard();
+      db.doc('settings/config').update({ cycleStarts:list }).then(function(){
+        state.endingCycle = false;
+        state.settings = Object.assign({}, state.settings, { cycleStarts:list });
+        var st2 = computeStats(state.settings, state.transactions);
+        state.backupBannerHidden = false;
+        showToast('Nowy cykl zacz\u0119ty. Zr\u00f3b kopi\u0119 zapasow\u0105 i wczytaj plan na nowy miesi\u0105c.');
+        renderDashboard();
+      }).catch(function(e){
+        state.endingCycle = false; renderDashboard();
+        showToast('Nie uda\u0142o si\u0119 zako\u0144czy\u0107 cyklu'+(e && e.code ? ' ('+e.code+')' : '')+'.');
+      });
+    };
+    var sheetBtn = document.getElementById('btn-sheet-sync');
+    if(sheetBtn) sheetBtn.onclick = function(){
+      if(state.sheetSync && state.sheetSync.busy) return;
+      var st = computeStats(state.settings, state.transactions);
+      pickFile('.xlsx,.xls,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv', function(f){ syncPlanFromFile(f, st.cycle); });
+    };
+    var sheetClose = document.getElementById('btn-sheet-sync-close');
+    if(sheetClose) sheetClose.onclick = function(){ state.sheetSync = null; renderDashboard(); };
+    var editCyc = document.getElementById('btn-edit-cycle');
+    if(editCyc) editCyc.onclick = function(){ state.editCycle = !state.editCycle; renderDashboard(); };
+    var cancelCyc = document.getElementById('btn-cancel-cycle');
+    if(cancelCyc) cancelCyc.onclick = function(){ state.editCycle = false; renderDashboard(); };
+    var saveCyc = document.getElementById('btn-save-cycle');
+    if(saveCyc) saveCyc.onclick = function(){
+      var sIn = document.getElementById('cyc-start').value, nIn = document.getElementById('cyc-next').value;
+      if(!sIn || !nIn || nIn <= sIn){ showToast('Nast\u0119pny cykl musi zaczyna\u0107 si\u0119 p\u00f3\u017aniej ni\u017c ten.'); return; }
+      var pd = state.settings.paydayDay || 10;
+      var st = computeStats(state.settings, state.transactions);
+      var oldKey = st.cycle.key;
+      var list = (state.settings.cycleStarts || []).slice();
+      [sIn, nIn].forEach(function(dstr){
+        var mk = cycleMonthKey(pd, fromISODate(dstr));
+        list = list.filter(function(x){ return cycleMonthKey(pd, fromISODate(String(x).split('@')[0])) !== mk; });
+        list.push(dstr);
+      });
+      list.sort();
+      var patch = { cycleStarts:list };
+      var fp = state.settings.fixedPaid || {};
+      if(sIn !== oldKey && fp[oldKey] && !fp[sIn]){
+        patch.fixedPaid = Object.assign({}, fp);
+        patch.fixedPaid[sIn] = fp[oldKey];
+      }
+      saveCyc.textContent = 'Zapisywanie…'; saveCyc.disabled = true;
+      db.doc('settings/config').update(patch).then(function(){
+        state.editCycle = false;
+      }).catch(function(e){
+        saveCyc.textContent = 'Zapisz daty'; saveCyc.disabled = false;
+        showToast('Nie uda\u0142o si\u0119 zapisa\u0107 dat'+(e && e.code ? ' ('+e.code+')' : '')+'.');
+      });
+    };
+    var editLim = document.getElementById('btn-edit-limits');
+    if(editLim) editLim.onclick = function(){
+      if(state.limDraft){ state.limDraft = null; renderDashboard(); return; }
+      var st = computeStats(state.settings, state.transactions);
+      state.limDraft = Object.assign({}, st.limits||{});
+      renderDashboard();
+    };
+    app.querySelectorAll('[data-limd]').forEach(function(inp){
+      inp.oninput = function(){
+        var v = parseFloat(inp.value)||0, c = inp.getAttribute('data-limd');
+        if(v>0) state.limDraft[c] = v; else delete state.limDraft[c];
+        var sumEl = document.getElementById('lim-sum');
+        if(sumEl) sumEl.textContent = fmtPLN(Object.keys(state.limDraft).reduce(function(a,k){ return a+(state.limDraft[k]||0); },0));
+      };
+    });
+    var cancelLim = document.getElementById('btn-cancel-limits');
+    if(cancelLim) cancelLim.onclick = function(){ state.limDraft = null; renderDashboard(); };
+    var saveLim = document.getElementById('btn-save-limits');
+    if(saveLim) saveLim.onclick = function(){
+      var st = computeStats(state.settings, state.transactions);
+      var key = planKeyFor(st.cycle);
+      var plan = planForCycle(state.settings, st.cycle);
+      var lim = {};
+      Object.keys(state.limDraft).forEach(function(c){ if(state.limDraft[c]>0) lim[c] = state.limDraft[c]; });
+      var doc = withSheetFields(key, { budget:plan.budget||0, buffer:plan.buffer||0, categoryLimits:lim });
+      saveLim.textContent = 'Zapisywanie…'; saveLim.disabled = true;
+      db.collection('plans').doc(key).set(doc).then(function(){
+        state.plans[key] = doc;
+        state.limDraft = null;
+        renderDashboard();
+      }).catch(function(e){
+        saveLim.textContent = 'Zapisz limity'; saveLim.disabled = false;
+        showToast('Nie uda\u0142o si\u0119 zapisa\u0107 limit\u00f3w'+(e && e.code ? ' ('+e.code+')' : '')+'.');
+      });
+    };
+    var addBtn = document.getElementById('btn-add');
+    if(addBtn) addBtn.onclick = function(){ state.editingTx = null; state.sheetType = 'wydatek'; state.sheetDraft = null; state.sheetPreset = null; openSheet(); };
+
+    var searchInput = document.getElementById('f-search');
+    if(searchInput){
+      searchInput.oninput = function(){
+        state.searchQuery = searchInput.value;
+        var pos = searchInput.selectionStart;
+        renderDashboard();
+        var ni = document.getElementById('f-search');
+        if(ni){ ni.focus(); try{ ni.setSelectionRange(pos,pos); }catch(e){} }
+      };
+    }
+    var filterSel = document.getElementById('f-filter-cat');
+    if(filterSel){
+      filterSel.onchange = function(){ state.filterCategory = filterSel.value; state.filterCycleOnly = false; renderDashboard(); };
+    }
+    app.querySelectorAll('[data-hacc]').forEach(function(b){
+      b.onclick = function(){ state.histAcc = b.getAttribute('data-hacc'); renderDashboard(); };
+    });
+    if(false){
+    }
+    app.querySelectorAll('[data-lim-cat]').forEach(function(row){
+      row.onclick = function(){
+        state.filterCategory = row.getAttribute('data-lim-cat');
+        state.filterCycleOnly = true;
+        state.searchQuery = '';
+        setTab('historia');
+      };
+    });
+    var clearF = document.getElementById('btn-clear-filter');
+    if(clearF) clearF.onclick = function(){ state.filterCategory = ''; state.filterCycleOnly = false; renderDashboard(); };
+
+    wireSheet();
+  }
+
+  function openSheet(){
+    var backdrop = document.getElementById('sheet-backdrop');
+    backdrop.outerHTML = sheetHtml();
+    wireSheet();
+    requestAnimationFrame(function(){
+      document.getElementById('sheet-backdrop').classList.add('open');
+    });
+  }
+  function closeSheet(){
+    var backdrop = document.getElementById('sheet-backdrop');
+    if(!backdrop) return;
+    backdrop.classList.remove('open');
+    state.editingTx = null;
+    state.sheetDraft = null;
+  }
+
+  function wireSheet(){
+    var backdrop = document.getElementById('sheet-backdrop');
+    if(!backdrop) return;
+    document.getElementById('btn-close-sheet').onclick = closeSheet;
+    var cancelBtn = document.getElementById('btn-cancel-edit');
+    if(cancelBtn) cancelBtn.onclick = closeSheet;
+    backdrop.addEventListener('click', function(e){ if(e.target===backdrop) closeSheet(); });
+
+    app.querySelectorAll('#f-type [data-t]').forEach(function(b){
+      b.onclick = function(){
+        state.sheetDraft = {
+          amount: document.getElementById('f-amount').value,
+          date: document.getElementById('f-date').value,
+          note: document.getElementById('f-note').value
+        };
+        state.sheetType = b.getAttribute('data-t');
+        openSheet();
+      };
+    });
+    var amtInput0 = document.getElementById('f-amount'), amtDisp = document.getElementById('amt-display'), saveBtn = document.getElementById('btn-save-tx');
+    var kp = String(amtInput0.value||'').replace('.',',');
+    function updSave(){
+      var a = parseFloat(amtInput0.value);
+      var catB = app.querySelector('[data-cat].active');
+      var needCat = (state.sheetType||'wydatek')!=='przelew';
+      var ready = a>0 && (!needCat || !!catB);
+      saveBtn.classList.toggle('off', !ready);
+      saveBtn.textContent = ready
+        ? ((state.editingTx ? 'Zapisz' : 'Dodaj')+(catB ? ': '+catB.getAttribute('data-cat') : '')+' '+(kp||'0')+' z\u0142')
+        : (!(a>0) ? 'Wpisz kwot\u0119' : 'Wybierz kategori\u0119');
+    }
+    function showAmt(){ amtDisp.textContent = (kp||'0')+' z\u0142'; amtInput0.value = kp ? kp.replace(',','.') : ''; updSave(); }
+    app.querySelectorAll('[data-kp]').forEach(function(b){
+      b.onclick = function(){
+        var k = b.getAttribute('data-kp');
+        if(k==='del') kp = kp.slice(0,-1);
+        else if(k===','){ if(kp.indexOf(',')===-1) kp = (kp||'0')+','; }
+        else if(kp.indexOf(',')===-1 ? kp.length<6 : kp.split(',')[1].length<2) kp = (kp==='0' ? '' : kp) + k;
+        showAmt();
+      };
+    });
+    app.querySelectorAll('[data-cat]').forEach(function(b){
+      b.onclick = function(){
+        var v = b.getAttribute('data-cat');
+        app.querySelectorAll('[data-cat]').forEach(function(x){ x.classList.toggle('active', x.getAttribute('data-cat')===v); });
+        updSave();
+      };
+    });
+    var paySel0 = document.getElementById('f-pay-account'), payOtherEl = document.getElementById('pay-other');
+    app.querySelectorAll('[data-pay-acc]').forEach(function(b){
+      b.onclick = function(){
+        var v = b.getAttribute('data-pay-acc');
+        app.querySelectorAll('[data-pay-acc]').forEach(function(x){ x.classList.toggle('active', x===b); });
+        if(v){ if(paySel0) paySel0.value = v; if(payOtherEl) payOtherEl.hidden = true; }
+        else if(payOtherEl) payOtherEl.hidden = false;
+      };
+    });
+    var allCatsBtn = document.getElementById('btn-all-cats'), allCatsEl = document.getElementById('all-cats');
+    if(allCatsBtn && allCatsEl) allCatsBtn.onclick = function(){ allCatsEl.hidden = !allCatsEl.hidden; allCatsBtn.textContent = allCatsEl.hidden ? 'Wszystkie' : 'Zwi\u0144'; };
+    var dateTg = document.getElementById('btn-date-toggle'), dateWrap = document.getElementById('date-wrap');
+    if(dateTg && dateWrap) dateTg.onclick = function(){ dateWrap.hidden = !dateWrap.hidden; };
+    var moreBtn = document.getElementById('btn-more'), moreWrap = document.getElementById('more-wrap');
+    if(moreBtn && moreWrap) moreBtn.onclick = function(){ moreWrap.hidden = !moreWrap.hidden; };
+    showAmt();
+    (function(){
+      var dEl = document.getElementById('f-date'), hEl = document.getElementById('date-cycle-hint');
+      var curStart = toISODate(getCycle((state.settings&&state.settings.paydayDay)||10, new Date()).start);
+      function upd(){
+        if(!dEl || !hEl) return;
+        var v = dEl.value;
+        hEl.textContent = (v && v < curStart) ? 'Ten wpis pójdzie do POPRZEDNIEGO cyklu (przed '+curStart.split('-').reverse().join('.')+').' : '';
+        app.querySelectorAll('[data-qdate]').forEach(function(b){ b.style.outline = (b.getAttribute('data-qdate')===v) ? '2px solid var(--accent)' : 'none'; });
+        var dl = document.getElementById('btn-date-toggle');
+        if(dl && v) dl.textContent = dayLabel(v);
+      }
+      app.querySelectorAll('[data-qdate]').forEach(function(b){
+        b.onclick = function(){ dEl.value = b.getAttribute('data-qdate'); upd(); };
+      });
+      if(dEl){ dEl.addEventListener('change', upd); dEl.addEventListener('input', upd); }
+      upd();
+    })();
+    saveBtn.onclick = function(){ if(saveBtn.classList.contains('off')) return; saveTxFromSheet(); };
+    var delBtn = document.getElementById('btn-del-tx');
+    if(delBtn) delBtn.onclick = function(){
+      var wrap = document.getElementById('del-wrap');
+      var id = state.editingTx && state.editingTx.id;
+      wrap.innerHTML = '<div class="confirm-row">Na pewno usunąć?<button class="btn danger" id="btn-del-yes" type="button">Tak, usuń</button><button class="btn ghost" id="btn-del-no" type="button">Nie</button></div>';
+      document.getElementById('btn-del-yes').onclick = function(){ closeSheet(); state.editingTx = null; deleteTx(id); };
+      document.getElementById('btn-del-no').onclick = function(){ wrap.innerHTML = '<button class="btn ghost danger-text" id="btn-del-tx" type="button">Usuń wpis</button>'; wireSheet(); };
+    };
+    var amtInput = document.getElementById('f-amount');
+    if(amtInput && !state.editingTx && !state.sheetDraft) setTimeout(function(){ amtInput.focus(); }, 260);
+  }
+
+  function saveTxFromSheet(){
+    var amount = parseFloat(document.getElementById('f-amount').value);
+    if(!amount || amount<=0){ document.getElementById('f-amount').focus(); return; }
+    var type = state.sheetType || 'wydatek';
+    if(type==='wydatek' && !app.querySelector('[data-cat].active')) return; // bez kategorii nie zapisujemy
+    var date = document.getElementById('f-date').value || toISODate(new Date());
+    var note = document.getElementById('f-note').value.trim();
+    var payload = { type:type, amount:amount, date:date, note:note };
+
+    if(type==='wydatek'){
+      var catBtn = app.querySelector('[data-cat].active');
+      payload.category = catBtn ? catBtn.getAttribute('data-cat') : flattenGroups(state.settings.categories||DEFAULT_CATEGORY_GROUPS)[0];
+      var paySel = document.getElementById('f-pay-account');
+      payload.account = paySel ? paySel.value : 'Karta';
+      payload.method = payload.account==='Gotówka w portfelu' ? 'gotówka' : 'karta';
+      var offCb = document.getElementById('f-off-budget');
+      payload.offBudget = !!(offCb && offCb.checked);
+    } else if(type==='wpływ'){
+      var catBtn2 = app.querySelector('[data-cat].active');
+      payload.category = catBtn2 ? catBtn2.getAttribute('data-cat') : (state.settings.incomeCategories||DEFAULT_INCOME_CATEGORIES)[0];
+      var toSel = document.getElementById('f-to-account');
+      payload.toAccount = toSel ? toSel.value : '';
+      var invEl = document.getElementById('f-invoice');
+      var inv = invEl ? parseFloat(String(invEl.value||'').replace(',','.')) : 0;
+      if(!(inv>0)) inv = 0;
+      if(inv > amount) inv = amount;
+      payload.invoiceAmount = Math.round(inv*100)/100;
+    } else {
+      var fromSel = document.getElementById('f-account');
+      var toSel2 = document.getElementById('f-to-account');
+      payload.account = fromSel ? fromSel.value : '';
+      payload.toAccount = toSel2 ? toSel2.value : '';
+      payload.category = 'Przelew';
+    }
+
+    var editing = state.editingTx;
+    closeSheet();
+    state.sheetType = 'wydatek';
+    if(editing){
+      var idx = -1;
+      for(var i=0;i<state.transactions.length;i++){ if(state.transactions[i].id===editing.id){ idx=i; break; } }
+      var prevData = idx!==-1 ? state.transactions[idx] : null;
+      if(idx!==-1) state.transactions[idx] = Object.assign({}, state.transactions[idx], payload);
+      syncInvoiceTax(editing.id, Object.assign({}, prevData||editing, payload));
+      render();
+      db.collection('transactions').doc(editing.id).update(payload).catch(function(){
+        if(idx!==-1 && prevData) state.transactions[idx] = prevData;
+        render();
+        showToast('Nie uda\u0142o si\u0119 zapisa\u0107 zmiany. Spr\u00f3buj ponownie.');
+      });
+    } else {
+      payload.ts = Date.now();
+      if(payload.invoiceAmount>0){
+        // wplyw z faktura: wlasne id, zeby powiazac z nim wydatek Ryczalt
+        var incId = 'inc-'+payload.ts;
+        state.transactions = [Object.assign({id:incId}, payload)].concat(state.transactions);
+        syncInvoiceTax(incId, payload);
+        render();
+        db.collection('transactions').doc(incId).set(payload).catch(function(){
+          state.transactions = state.transactions.filter(function(t){ return t.id!==incId && t.id!=='tax-'+incId; });
+          db.collection('transactions').doc('tax-'+incId).delete().catch(function(){});
+          render();
+          showToast('Nie udało się zapisać wpisu. Spróbuj ponownie.');
+        });
+        return;
+      }
+      var tempId = 'temp-'+payload.ts+'-'+Math.random().toString(36).slice(2);
+      state.transactions = [Object.assign({id:tempId, _pending:true}, payload)].concat(state.transactions);
+      render();
+      db.collection('transactions').add(payload).catch(function(){
+        state.transactions = state.transactions.filter(function(t){ return t.id!==tempId; });
+        render();
+        showToast('Nie uda\u0142o si\u0119 zapisa\u0107 wpisu. Spr\u00f3buj ponownie.');
+      });
+    }
+  }
+
+  // Wydatek Ryczalt 8,5% powiazany z wplywem (id 'tax-'+id wplywu). Bez faktury: wydatek znika.
+  function syncInvoiceTax(incId, inc){
+    var taxId = 'tax-'+incId;
+    var inv = (inc && inc.type==='wpływ') ? (Number(inc.invoiceAmount)||0) : 0;
+    var old = state.transactions.filter(function(t){ return t.id===taxId; })[0];
+    if(inv > 0){
+      // wydatek w dniu wplywu = przelew na subkonto podatkowe; w notatce termin zaplaty do US (20. nast. miesiaca)
+      var incD = fromISODate(inc.date || toISODate(new Date()));
+      var dueDate = toISODate(new Date(incD.getFullYear(), incD.getMonth()+1, 20));
+      var taxDate = inc.date || toISODate(new Date());
+      var acc = inc.toAccount || 'Karta';
+      var tp = { type:'wydatek', amount:Math.round(Math.round(inv)*0.085), category:'Podatki', account:acc,
+        method: acc==='Got\u00f3wka w portfelu' ? 'got\u00f3wka' : 'karta', date:taxDate,
+        note:'Rycza\u0142t 8,5% od faktury '+fmtPLN(inv)+', p\u0142atny do '+dueDate.slice(8,10)+'.'+dueDate.slice(5,7), ts:(old && old.ts) || ((inc.ts||Date.now())+1), offBudget:false, taxFor:incId };
+      state.transactions = [Object.assign({id:taxId}, tp)].concat(state.transactions.filter(function(t){ return t.id!==taxId; }));
+      db.collection('transactions').doc(taxId).set(tp).catch(function(){ showToast('Nie udało się zapisać ryczałtu.'); });
+    } else if(old){
+      state.transactions = state.transactions.filter(function(t){ return t.id!==taxId; });
+      db.collection('transactions').doc(taxId).delete().catch(function(){});
+    }
+  }
+
+  function deleteTx(id){
+    var tx = state.transactions.filter(function(t){ return t.id===id; })[0];
+    db.collection('transactions').doc(id).delete().catch(function(){});
+    if(state.transactions.some(function(t){ return t.id==='tax-'+id; })) db.collection('transactions').doc('tax-'+id).delete().catch(function(){});
+    // usuniecie wpisu z rachunku = rachunek wraca na liste do oplacenia (inaczej bylby odhaczony bez zdjecia pieniedzy z konta)
+    if(tx && tx.fixedId && tx.fixedCycle){
+      var fp = (state.settings && state.settings.fixedPaid) || {};
+      var cur = fp[tx.fixedCycle] || [];
+      if(cur.indexOf(tx.fixedId)!==-1){
+        var patch = { fixedPaid:{} };
+        patch.fixedPaid[tx.fixedCycle] = cur.filter(function(x){ return x!==tx.fixedId; });
+        db.doc('settings/config').update(patch).catch(function(){});
+      }
+    }
+  }
+
+  function toggleFixed(id, payAccount){
+    var s = state.settings;
+    var stats = computeStats(s, state.transactions);
+    var key = stats.cycle.key;
+    var current = (s.fixedPaid && s.fixedPaid[key]) || [];
+    var marking = current.indexOf(id)===-1;
+    var next;
+    if(!marking){ next = current.filter(function(x){ return x!==id; }); }
+    else { next = current.concat([id]); }
+    var patch = { fixedPaid:{} };
+    patch.fixedPaid[key] = next;
+    if(marking){
+      var fc = (s.fixedCosts||[]).filter(function(f){ return f.id===id; })[0];
+      if(fc && fc.repeat==='interval'){
+        patch.fixedCosts = (s.fixedCosts||[]).map(function(f){
+          return f.id===id ? Object.assign({}, f, {lastDate: toISODate(new Date())}) : f;
+        });
+      }
+    }
+    db.doc('settings/config').update(patch).catch(function(){});
+    var linkId = 'fx-'+key+'-'+id;
+    if(marking && payAccount){
+      var fc2 = (s.fixedCosts||[]).filter(function(f){ return f.id===id; })[0] || {};
+      var payload = { type:'wydatek', amount:fc2.amount||0, category:fc2.category||fc2.name||'Inne', account:payAccount,
+        method: payAccount==='Gotówka w portfelu' ? 'gotówka' : 'karta', date:toISODate(new Date()), note:((fc2.category||'')!==(fc2.name||'') ? (fc2.name||'') : ''),
+        ts:Date.now(), fixedId:id, fixedCycle:key, offBudget:false };
+      state.transactions = [Object.assign({id:linkId}, payload)].concat(state.transactions.filter(function(t){ return t.id!==linkId; }));
+      render();
+      db.collection('transactions').doc(linkId).set(payload).catch(function(){ showToast('Nie uda\u0142o si\u0119 zapisa\u0107 p\u0142atno\u015bci rachunku.'); });
+    } else if(!marking){
+      if(state.transactions.some(function(t){ return t.id===linkId; })){
+        state.transactions = state.transactions.filter(function(t){ return t.id!==linkId; });
+        render();
+        db.collection('transactions').doc(linkId).delete().catch(function(){});
+      }
+    }
+  }
+
+  // ---------- setup / settings ----------
+  function cloneCategoryGroups(groups){
+    return (groups||[]).map(function(g){ return {name:g.name, items:(g.items||[]).slice()}; });
+  }
+
+  function renderSetup(){
+    var s = state.settings || {};
+    renderSettingsForm({
+      title:'Skonfiguruj Dotrwaj',
+      subtitle:'Zanim zaczniesz wpisywać wydatki, ustaw budżet na cykl, bufor bezpieczeństwa i dzień wypłaty. Wszystko możesz później zmienić w ustawieniach.',
+      saveLabel:'Rozpocznij',
+      isSetup:true,
+      draft:{
+        budget:s.budget||'',
+        buffer: (s.buffer!=null ? s.buffer : 300),
+        paydayDay: s.paydayDay||10,
+        categories: s.categories && s.categories.length ? cloneCategoryGroups(s.categories) : cloneCategoryGroups(DEFAULT_CATEGORY_GROUPS),
+        incomeCategories: s.incomeCategories && s.incomeCategories.length ? s.incomeCategories.slice() : DEFAULT_INCOME_CATEGORIES.slice(),
+        fixedCosts: (s.fixedCosts||[]).map(function(f){ return Object.assign({}, f); })
+      }
+    });
+  }
+
+  function renderSettings(){
+    state.view = 'settings';
+    var s = state.settings;
+    var today0 = new Date(); today0.setHours(0,0,0,0);
+    var pd0 = s.paydayDay||10;
+    var curC = getCycle(pd0, today0), nextC = getCycle(pd0, curC.end);
+    curC.key = planKeyFor(curC); nextC.key = planKeyFor(nextC);
+    var plansDraft = {};
+    [curC, nextC].forEach(function(c){
+      var pl = planForCycle(s, c);
+      plansDraft[c.key] = { budget:pl.budget||0, buffer:pl.buffer||0, categoryLimits:Object.assign({}, pl.categoryLimits||{}) };
+    });
+    renderSettingsForm({
+      title:'Ustawienia',
+      subtitle:'',
+      saveLabel:'Zapisz',
+      isSetup:false,
+      draft:{
+        budget:s.budget||0,
+        buffer:s.buffer||0,
+        paydayDay:s.paydayDay||10,
+        categories:(s.categories && s.categories.length) ? cloneCategoryGroups(s.categories) : cloneCategoryGroups(DEFAULT_CATEGORY_GROUPS),
+        incomeCategories:(s.incomeCategories||DEFAULT_INCOME_CATEGORIES).slice(),
+        fixedCosts:(s.fixedCosts||[]).map(function(f){ return Object.assign({}, f); }), // kopia: obiekty z bazy sa zamrozone
+        plans:plansDraft,
+        planKeys:[curC.key, nextC.key],
+        planLabels:(function(){ var o={}; o[curC.key]='Bieżący cykl ('+cycleLabel(curC)+')'; o[nextC.key]='Następny cykl ('+cycleLabel(nextC)+')'; return o; })(),
+        planTargetKey:curC.key,
+        touched:{}
+      }
+    });
+  }
+
+  function renderSettingsForm(cfg){
+    var d = cfg.draft;
+    var pl = (!cfg.isSetup && d.plans) ? d.plans[d.planTargetKey] : null;
+    if(pl){ d.categoryLimits = pl.categoryLimits; }
+    var html = '';
+    html += '<div class="topbar"><div class="brand"><h1>'+esc(cfg.title)+'</h1></div>'+
+      (cfg.isSetup ? '' : '<button class="icon-btn" id="btn-close-settings">'+ICON.close+'</button>')+
+      '</div><main class="'+(cfg.isSetup?'setup-wrap':'')+'">';
+    if(cfg.subtitle) html += '<div class="hero-sub">'+esc(cfg.subtitle)+'</div>';
+
+    html += '<div class="card">';
+    if(pl){
+      html += '<div class="field"><label>Budżet i limity dotyczą cyklu</label><select id="s-plan-target">'+
+        d.planKeys.map(function(k){ return '<option value="'+k+'"'+(k===d.planTargetKey?' selected':'')+'>'+esc(d.planLabels[k])+'</option>'; }).join('')+
+        '</select><div class="hint" style="display:block;margin-top:6px;color:var(--muted);font-size:12.5px;">Zmiany zapisują się tylko dla wybranego cyklu. Następny cykl bez własnego planu dziedziczy bieżący.</div></div>';
+    }
+    html += '<div class="field"><label>Budżet na cykl (do wypłaty)</label><input class="mono" id="s-budget" type="number" inputmode="decimal" step="1" min="0" value="'+(pl?pl.budget:d.budget)+'" placeholder="np. 2000"></div>';
+    html += '<div class="field"><label>Bufor bezpieczeństwa</label><input class="mono" id="s-buffer" type="number" inputmode="decimal" step="1" min="0" value="'+(pl?pl.buffer:d.buffer)+'"></div>';
+    html += '<div class="field"><label>Dzień wypłaty (dzień miesiąca)</label><input class="mono" id="s-payday" type="number" min="1" max="31" value="'+d.paydayDay+'"></div>';
+    html += '</div>';
+
+    html += '<div class="card"><div class="section-title" style="margin-bottom:8px;"><h2>Kategorie wydatków</h2></div><div id="cat-groups">';
+    d.categories.forEach(function(g,gi){
+      html += '<div class="cat-group-block" data-group="'+gi+'">'+
+        '<div class="cat-group-header"><input data-group-name="'+gi+'" value="'+esc(g.name)+'"><button class="rm" data-rm-group="'+gi+'">'+ICON.trash+'</button></div>'+
+        '<div class="list-editor">';
+      g.items.forEach(function(it,ii){
+        html += '<div class="item"><input data-group-item="'+gi+':'+ii+'" value="'+esc(it)+'"><button class="rm" data-rm-item="'+gi+':'+ii+'">'+ICON.trash+'</button></div>';
+      });
+      html += '</div><div class="add-row"><input id="new-item-'+gi+'" placeholder="Nowa kategoria"><button data-add-item="'+gi+'">Dodaj</button></div>'+
+      '</div>';
+    });
+    html += '</div><div class="add-row"><input id="new-group-name" placeholder="Nowa grupa kategorii"><button id="add-group">Dodaj grupę</button></div></div>';
+
+    d.categoryLimits = d.categoryLimits || {};
+    html += '<div class="card"><div class="section-title" style="margin-bottom:8px;"><h2>Limity kategorii na cykl</h2></div>'+
+      '<div class="hint" style="display:block;margin-bottom:10px;color:var(--muted);font-size:12.5px;">Zostaw puste lub 0, jeśli kategoria nie ma limitu. Stałe rachunki (czynsz, najem…) zostaw bez limitu — rozlicza je lista stałych wydatków.</div>';
+    flattenGroups(d.categories).forEach(function(c){
+      html += '<div class="lim-edit"><label>'+esc(c)+'</label><input class="mono" data-lim-in="'+esc(c)+'" type="number" inputmode="decimal" min="0" step="10" value="'+(d.categoryLimits[c]||'')+'" placeholder="0"></div>';
+    });
+    html += '</div>';
+
+    html += '<div class="card"><div class="section-title" style="margin-bottom:8px;"><h2>Kategorie wpływów</h2></div>'+
+      '<div class="list-editor" id="cat2-editor">';
+    d.incomeCategories.forEach(function(c,i){
+      html += '<div class="item"><input data-cat2-i="'+i+'" value="'+esc(c)+'"><button class="rm" data-rm-cat2="'+i+'">'+ICON.trash+'</button></div>';
+    });
+    html += '</div><div class="add-row"><input id="new-cat2" placeholder="Nowa kategoria"><button id="add-cat2">Dodaj</button></div></div>';
+
+    html += '<div class="card"><div class="section-title" style="margin-bottom:8px;"><h2>Stałe wydatki</h2></div>'+
+      '<div id="fc-editor">';
+    d.fixedCosts.forEach(function(f,i){
+      var repeat = f.repeat==='interval' ? 'interval' : 'monthly';
+      html += '<div class="fc-block" data-fc="'+i+'">'+
+        '<div class="fc-row1">'+
+          '<input data-fc-name="'+i+'" value="'+esc(f.name)+'" placeholder="Nazwa">'+
+          '<input class="mono" data-fc-amt="'+i+'" type="text" inputmode="decimal" value="'+String(f.amount==null?'':f.amount).replace('.', ',')+'" placeholder="Kwota">'+
+          '<button class="rm" data-rm-fc="'+i+'">'+ICON.trash+'</button>'+
+        '</div>'+
+        '<div class="fc-row2" style="margin-bottom:6px;"><select data-fc-cat="'+i+'" style="flex:1"><option value="">Kategoria: brak</option>'+
+          flattenGroups(d.categories).map(function(c){ return '<option value="'+esc(c)+'"'+((f.category||'')===c?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+
+        '</select></div>'+
+        '<div class="fc-row2">'+
+          '<div class="pill-toggle small" data-fc-repeat="'+i+'">'+
+            '<button type="button" data-r="monthly" class="'+(repeat==='monthly'?'active':'')+'">co miesiąc</button>'+
+            '<button type="button" data-r="interval" class="'+(repeat==='interval'?'active':'')+'">co X dni</button>'+
+          '</div>'+
+          (repeat==='monthly'
+            ? '<input class="mono" data-fc-day="'+i+'" type="number" min="1" max="31" value="'+(f.dueDay||1)+'" placeholder="Dzień miesiąca">'
+            : '<input class="mono" data-fc-interval="'+i+'" type="number" min="1" value="'+(f.intervalDays||14)+'" placeholder="Co ile dni">'+
+              '<input class="mono" data-fc-last="'+i+'" type="date" value="'+(f.lastDate||toISODate(new Date()))+'">'
+          )+
+        '</div>'+
+      '</div>';
+    });
+    html += '</div><div class="add-row"><input id="new-fc-name" placeholder="np. Czynsz" style="flex:2"><input id="new-fc-amt" class="mono" type="number" placeholder="Kwota" style="flex:1"><input id="new-fc-day" class="mono" type="number" min="1" max="31" placeholder="Dzień" style="flex:1"><button id="add-fc">+</button></div>'+
+      '<div class="hint" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;">Nowa pozycja startuje jako "co miesiąc" — typ i interwał zmienisz poniżej po dodaniu.</div></div>';
+
+    html += '<button class="btn" id="btn-save-settings">'+esc(cfg.saveLabel)+'</button>';
+    if(cfg.isSetup){
+      html += '<div class="card"><div class="section-title" style="margin-bottom:6px;"><h2>Masz kopi\u0119 z innego telefonu?</h2></div>'+
+        '<div class="hint" style="display:block;margin-bottom:10px;color:var(--muted);font-size:12.5px;">Wczytaj plik kopii zapasowej Dotrwaj, a wr\u00f3c\u0105 wszystkie wpisy, kategorie i ustawienia.</div>'+
+        '<button class="btn secondary" data-backup="load" type="button">Wczytaj kopi\u0119 zapasow\u0105</button></div>';
+    } else {
+      html += '<div class="card"><div class="section-title" style="margin-bottom:6px;"><h2>Kopia zapasowa</h2></div>'+
+        '<div class="hint" style="display:block;margin-bottom:10px;color:var(--muted);font-size:12.5px;">Twoje wpisy s\u0105 tylko w tym telefonie. Raz w miesi\u0105cu zapisz kopi\u0119 w bezpiecznym miejscu (iCloud Drive, Dysk Google). Przy zmianie telefonu wczytasz j\u0105 jednym przyciskiem. '+backupLabel((state.settings||{}).lastBackupAt)+'.</div>'+
+        '<button class="btn" data-backup="save" type="button">Zr\u00f3b kopi\u0119 zapasow\u0105</button>'+
+        '<button class="btn secondary" data-backup="load" type="button" style="margin-top:8px;">Wczytaj kopi\u0119 zapasow\u0105</button></div>';
+    }
+
+    if(!cfg.isSetup){
+      html += '<div class="card">'+
+        '<div class="section-title" style="margin-bottom:6px;"><h2>Eksport danych</h2></div>'+
+        '<div class="hint" style="display:block; margin-bottom:10px; color:var(--muted); font-size:12.5px;">Pobiera wpisy z jednego wybranego cyklu w układzie kolumn identycznym jak zakładka Sorted (wklej pod ostatnim wierszem Sorted w BUDGET MASTER 2027).</div>'+
+        '<div class="field"><label>Cykl</label><select id="export-cycle">'+
+          exportCycleOptions().map(function(o){ return '<option value="'+o.key+'">'+esc(o.label)+' · '+o.count+' wpisów</option>'; }).join('')+
+        '</select></div>'+
+        '<button class="btn secondary" id="btn-export-csv" type="button">Eksportuj wybrany cykl do CSV</button>'+
+        '<button class="btn secondary" id="btn-copy-tsv" type="button" style="margin-top:8px;">Kopiuj cykl do wklejenia w Sorted</button>'+
+        '<textarea id="tsv-out" hidden readonly rows="4" style="width:100%;margin-top:8px;font-size:12px;"></textarea>'+
+      '</div>';
+    }
+
+    html += '</main>';
+
+    app.innerHTML = html;
+    wireSettings(cfg);
+  }
+
+  function wireSettings(cfg){
+    var d = cfg.draft;
+    var pl = (!cfg.isSetup && d.plans) ? d.plans[d.planTargetKey] : null;
+    var closeBtn = document.getElementById('btn-close-settings');
+    if(closeBtn) closeBtn.onclick = function(){ state.view = null; render(); };
+
+    document.getElementById('add-group').onclick = function(){
+      var inp = document.getElementById('new-group-name');
+      var v = inp.value.trim();
+      if(v){ d.categories.push({name:v, items:[]}); renderSettingsForm(cfg); }
+    };
+    app.querySelectorAll('[data-rm-group]').forEach(function(b){
+      b.onclick = function(){ d.categories.splice(Number(b.getAttribute('data-rm-group')),1); renderSettingsForm(cfg); };
+    });
+    app.querySelectorAll('[data-group-name]').forEach(function(inp){
+      inp.oninput = function(){ d.categories[Number(inp.getAttribute('data-group-name'))].name = inp.value; };
+    });
+    app.querySelectorAll('[data-add-item]').forEach(function(b){
+      b.onclick = function(){
+        var gi = Number(b.getAttribute('data-add-item'));
+        var inp = document.getElementById('new-item-'+gi);
+        var v = inp.value.trim();
+        if(v){ d.categories[gi].items.push(v); renderSettingsForm(cfg); }
+      };
+    });
+    app.querySelectorAll('[data-rm-item]').forEach(function(b){
+      b.onclick = function(){
+        var parts = b.getAttribute('data-rm-item').split(':');
+        d.categories[Number(parts[0])].items.splice(Number(parts[1]),1);
+        renderSettingsForm(cfg);
+      };
+    });
+    app.querySelectorAll('[data-group-item]').forEach(function(inp){
+      inp.oninput = function(){
+        var parts = inp.getAttribute('data-group-item').split(':');
+        d.categories[Number(parts[0])].items[Number(parts[1])] = inp.value;
+      };
+    });
+
+    document.getElementById('add-cat2').onclick = function(){
+      var inp = document.getElementById('new-cat2');
+      var v = inp.value.trim();
+      if(v){ d.incomeCategories.push(v); renderSettingsForm(cfg); }
+    };
+    app.querySelectorAll('[data-rm-cat2]').forEach(function(b){
+      b.onclick = function(){ d.incomeCategories.splice(Number(b.getAttribute('data-rm-cat2')),1); renderSettingsForm(cfg); };
+    });
+    app.querySelectorAll('[data-cat2-i]').forEach(function(inp){
+      inp.oninput = function(){ d.incomeCategories[Number(inp.getAttribute('data-cat2-i'))] = inp.value; };
+    });
+
+    document.getElementById('add-fc').onclick = function(){
+      var name = document.getElementById('new-fc-name').value.trim();
+      var amt = parseFloat(document.getElementById('new-fc-amt').value)||0;
+      var day = parseInt(document.getElementById('new-fc-day').value,10)||1;
+      if(name){ d.fixedCosts.push({id:uid(), name:name, amount:amt, dueDay:day}); renderSettingsForm(cfg); }
+    };
+    app.querySelectorAll('[data-rm-fc]').forEach(function(b){
+      b.onclick = function(){ d.fixedCosts.splice(Number(b.getAttribute('data-rm-fc')),1); renderSettingsForm(cfg); };
+    });
+    app.querySelectorAll('[data-fc-name]').forEach(function(inp){
+      inp.oninput = function(){ d.fixedCosts[Number(inp.getAttribute('data-fc-name'))].name = inp.value; };
+    });
+    app.querySelectorAll('[data-fc-amt]').forEach(function(inp){
+      inp.oninput = function(){ d.fixedCosts[Number(inp.getAttribute('data-fc-amt'))].amount = parseFloat(String(inp.value).replace(/\s/g,'').replace(',', '.'))||0; };
+    });
+    app.querySelectorAll('[data-fc-cat]').forEach(function(sel){
+      sel.onchange = function(){ d.fixedCosts[Number(sel.getAttribute('data-fc-cat'))].category = sel.value; };
+    });
+    app.querySelectorAll('[data-fc-day]').forEach(function(inp){
+      inp.oninput = function(){ d.fixedCosts[Number(inp.getAttribute('data-fc-day'))].dueDay = parseInt(inp.value,10)||1; };
+    });
+    app.querySelectorAll('[data-fc-interval]').forEach(function(inp){
+      inp.oninput = function(){ d.fixedCosts[Number(inp.getAttribute('data-fc-interval'))].intervalDays = parseInt(inp.value,10)||14; };
+    });
+    app.querySelectorAll('[data-fc-last]').forEach(function(inp){
+      inp.oninput = function(){ d.fixedCosts[Number(inp.getAttribute('data-fc-last'))].lastDate = inp.value; };
+    });
+    app.querySelectorAll('[data-fc-repeat] button').forEach(function(btn){
+      btn.onclick = function(){
+        var wrap = btn.closest('[data-fc-repeat]');
+        var i = Number(wrap.getAttribute('data-fc-repeat'));
+        var r = btn.getAttribute('data-r');
+        d.fixedCosts[i].repeat = r;
+        if(r==='interval'){
+          if(!d.fixedCosts[i].intervalDays) d.fixedCosts[i].intervalDays = 14;
+          if(!d.fixedCosts[i].lastDate) d.fixedCosts[i].lastDate = toISODate(new Date());
+        } else {
+          if(!d.fixedCosts[i].dueDay) d.fixedCosts[i].dueDay = 1;
+        }
+        renderSettingsForm(cfg);
+      };
+    });
+
+    var planSel = document.getElementById('s-plan-target');
+    if(planSel) planSel.onchange = function(){ d.planTargetKey = planSel.value; renderSettingsForm(cfg); };
+    if(pl){
+      var bIn = document.getElementById('s-budget'), fIn = document.getElementById('s-buffer');
+      if(bIn) bIn.oninput = function(){ pl.budget = parseFloat(bIn.value)||0; d.touched[d.planTargetKey]=true; };
+      if(fIn) fIn.oninput = function(){ pl.buffer = parseFloat(fIn.value)||0; d.touched[d.planTargetKey]=true; };
+    }
+    app.querySelectorAll('[data-lim-in]').forEach(function(inp){
+      inp.oninput = function(){
+        if(pl) d.touched[d.planTargetKey]=true;
+        var v = parseFloat(inp.value)||0;
+        if(v>0) d.categoryLimits[inp.getAttribute('data-lim-in')] = v;
+        else delete d.categoryLimits[inp.getAttribute('data-lim-in')];
+      };
+    });
+
+    var exportBtn = document.getElementById('btn-export-csv');
+    if(exportBtn) exportBtn.onclick = function(){ exportCsv(); };
+    var tsvBtn = document.getElementById('btn-copy-tsv');
+    if(tsvBtn) tsvBtn.onclick = function(){ exportCsv('tsv'); };
+
+    document.getElementById('btn-save-settings').onclick = function(){
+      var budget = parseFloat(document.getElementById('s-budget').value)||0;
+      var buffer = parseFloat(document.getElementById('s-buffer').value)||0;
+      var paydayDay = Math.min(31,Math.max(1, parseInt(document.getElementById('s-payday').value,10)||10));
+      var categories = d.categories.map(function(g){
+        return { name:g.name.trim(), items:g.items.map(function(i){return i.trim();}).filter(Boolean) };
+      }).filter(function(g){ return g.name && g.items.length; });
+      var incomeCategories = d.incomeCategories.map(function(c){ return c.trim(); }).filter(Boolean);
+      var fixedCosts = d.fixedCosts.filter(function(f){ return f.name && f.name.trim(); });
+      var allCats = flattenGroups(categories);
+      var categoryLimits = {};
+      Object.keys(d.categoryLimits||{}).forEach(function(k){ if(allCats.indexOf(k)!==-1 && d.categoryLimits[k]>0) categoryLimits[k] = d.categoryLimits[k]; });
+      var planOps = [];
+      var payload = { paydayDay:paydayDay, categories:categories, incomeCategories:incomeCategories, fixedCosts:fixedCosts, setupDone:true };
+      if(cfg.isSetup){ payload.budget = budget; payload.buffer = buffer; payload.categoryLimits = categoryLimits; }
+      else if(d.plans){
+        d.planKeys.forEach(function(k){
+          if(!d.touched[k]) return;
+          var p = d.plans[k], lim = {};
+          Object.keys(p.categoryLimits||{}).forEach(function(c){ if(allCats.indexOf(c)!==-1 && p.categoryLimits[c]>0) lim[c] = p.categoryLimits[c]; });
+          planOps.push(db.collection('plans').doc(k).set(withSheetFields(k, { budget:p.budget||0, buffer:p.buffer||0, categoryLimits:lim })));
+        });
+      }
+      var btn = document.getElementById('btn-save-settings');
+      btn.textContent = 'Zapisywanie…';
+      var ref = db.doc('settings/config');
+      var op = state.settings && state.settings.setupDone ? ref.update(payload) : ref.set(Object.assign({fixedPaid:{}}, payload));
+      Promise.all([op].concat(planOps)).then(function(){ state.view = null; render(); }).catch(function(e){
+        btn.textContent = cfg.saveLabel;
+        showToast('Nie uda\u0142o si\u0119 zapisa\u0107 ustawie\u0144'+(e && e.code ? ' ('+e.code+')' : '')+'. Spr\u00f3buj jeszcze raz.');
+      });
+    };
+  }
+
+  // ---------- limity z arkusza BUDGET MASTER (Google Drive) ----------
+  var BM_FILE_ID = ''; // wersja dla widzow: brak polaczenia z arkuszem przez Claude
+  var BM_SERVER = '';
+  var BM_TOOL = 'download_file_content';
+  var BM_AUTO_FROM = '2026-11-12'; // automat dla cykli zaczynajacych sie od tej daty
+  var PL_MONTHS = ['Stycze\u0144','Luty','Marzec','Kwiecie\u0144','Maj','Czerwiec','Lipiec','Sierpie\u0144','Wrzesie\u0144','Pa\u017adziernik','Listopad','Grudzie\u0144'];
+
+  function normTxt(s){
+    return String(s==null?'':s).toLowerCase()
+      .replace(/\u0105/g,'a').replace(/\u0107/g,'c').replace(/\u0119/g,'e').replace(/\u0142/g,'l').replace(/\u0144/g,'n')
+      .replace(/\u00f3/g,'o').replace(/\u015b/g,'s').replace(/\u017a/g,'z').replace(/\u017c/g,'z')
+      .replace(/\s+/g,' ').trim();
+  }
+  function r2(x){ return Math.round(x*100)/100; }
+
+  function loadXlsxLib(){
+    if(window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise(function(res, rej){
+      var sc = document.createElement('script');
+      sc.src = 'xlsx.full.min.js'; // SheetJS 0.18.5 (Apache-2.0), plik w repozytorium
+      sc.onload = function(){ window.XLSX ? res(window.XLSX) : rej({code:'lib'}); };
+      sc.onerror = function(){ rej({code:'lib'}); };
+      document.head.appendChild(sc);
+    });
+  }
+
+  // rows = tablica wierszy z zakladki (jak sheet_to_json header:1)
+  // zwraca {budget, limits, unmatched:[{name,val}], billsOnly:[name], total, fixedSum}
+  function planFromRows(rows, settings, cycle){
+    var endStr = toISODate(cycle.end);
+    var appCats = flattenGroups(settings.categories || DEFAULT_CATEGORY_GROUPS);
+    var byNorm = {};
+    appCats.forEach(function(c){ byNorm[normTxt(c)] = c; });
+    var fixedByCat = {}, fixedSum = 0;
+    (settings.fixedCosts || []).forEach(function(fc){
+      if(fc.startCycle && !(fc.startCycle < endStr)) return;
+      if(fc.endCycle && !(fc.endCycle > toISODate(cycle.start))) return; // rachunek zakonczony przed tym cyklem
+      var a = Number(fc.amount)||0;
+      fixedSum += a;
+      fixedByCat[fc.category] = (fixedByCat[fc.category]||0) + a;
+    });
+    var wanted = { 'stale wydatki':'exp', 'zmienne wydatki':'exp', 'dlugi':'exp', 'przychod':'inc', 'oszczednosci':'sav' };
+    var items = [], incItems = [], savItems = [];
+    for(var r=1; r<rows.length; r++){
+      var row = rows[r] || [];
+      for(var c=1; c<row.length; c++){
+        if(normTxt(row[c])!=='kategoria' || normTxt(row[c+1])!=='budget') continue;
+        var title = normTxt((rows[r-1]||[])[c-1]);
+        var kind = wanted[title];
+        if(!kind) continue;
+        for(var rr=r+1; rr<rows.length; rr++){
+          var name = (rows[rr]||[])[c];
+          if(name==null || String(name).trim()==='') break;
+          if(normTxt(name)==='lacznie') break;
+          var val = Number((rows[rr]||[])[c+1]) || 0;
+          (kind==='exp' ? items : (kind==='inc' ? incItems : savItems)).push({ name:String(name).trim(), val:val });
+        }
+      }
+    }
+    var total = 0, limits = {}, unmatched = [], billsOnly = [];
+    items.forEach(function(it){
+      if(!(it.val>0)) return;
+      total += it.val;
+      var app = byNorm[normTxt(it.name)];
+      if(!app){ unmatched.push(it); return; }
+      if(it.val > (fixedByCat[app]||0) + 0.001) limits[app] = r2((limits[app]||0) + it.val);
+      else billsOnly.push(app);
+    });
+    var income = {}, savings = {}, incTotal = 0, savTotal = 0;
+    incItems.forEach(function(it){ if(it.val>0){ income[it.name] = r2((income[it.name]||0) + it.val); incTotal += it.val; } });
+    savItems.forEach(function(it){ if(it.val>0){ savings[it.name] = r2((savings[it.name]||0) + it.val); savTotal += it.val; } });
+    return { budget:r2(total - fixedSum), limits:limits, unmatched:unmatched, billsOnly:billsOnly, total:r2(total), fixedSum:r2(fixedSum), count:items.length,
+             income:income, savings:savings, planLeft:(incTotal>0 ? r2(incTotal - total - savTotal) : null) };
+  }
+
+  function sheetErrText(e){
+    var code = e && e.code;
+    if(code==='server_not_connected') return 'Google Drive nie jest pod\u0142\u0105czony do Claude. Pod\u0142\u0105cz go w claude.ai: Ustawienia \u2192 \u0141\u0105czniki, potem kliknij \u201ePobierz z arkusza\u201d.';
+    if(code==='needs_reauth') return 'Po\u0142\u0105czenie z Google Drive wygas\u0142o. Po\u0142\u0105cz je ponownie w claude.ai: Ustawienia \u2192 \u0141\u0105czniki, potem kliknij \u201ePobierz z arkusza\u201d.';
+    if(code==='not_in_manifest' || code==='approval_required' || code==='consent_required') return 'Dotrwaj nie ma jeszcze Twojej zgody na Google Drive. Kliknij \u201ePobierz z arkusza\u201d i zezw\u00f3l.';
+    if(code==='selection_required') return 'Masz kilka po\u0142\u0105cze\u0144 Google Drive. Wybierz jedno w okienku claude.ai i kliknij \u201ePobierz z arkusza\u201d.';
+    if(code==='no_mcp') return 'Ten widok nie mo\u017ce \u0142\u0105czy\u0107 si\u0119 z Google Drive. Otw\u00f3rz Dotrwaj w claude.ai i kliknij \u201ePobierz z arkusza\u201d.';
+    if(code==='lib') return 'Nie uda\u0142o si\u0119 wczyta\u0107 czytnika arkusza. Sprawd\u017a internet i kliknij \u201ePobierz z arkusza\u201d.';
+    if(code==='no_tab') return 'W arkuszu BUDGET MASTER nie ma zak\u0142adki \u201e'+e.tab+'\u201d. Limity zosta\u0142y bez zmian.';
+    if(code==='not_ready') return 'Zak\u0142adka \u201e'+e.tab+'\u201d nie jest jeszcze zabud\u017cetowana (w kom\u00f3rkach A1/A2 jest inny miesi\u0105c). Limity zosta\u0142y bez zmian.';
+    if(code==='empty') return 'W zak\u0142adce \u201e'+e.tab+'\u201d nie znalaz\u0142em bud\u017cet\u00f3w wydatk\u00f3w. Limity zosta\u0142y bez zmian.';
+    return 'Nie uda\u0142o si\u0119 pobra\u0107 limit\u00f3w z arkusza'+(code ? ' ('+code+')' : '')+'. Limity zosta\u0142y bez zmian.';
+  }
+
+  // Pobiera zakladke miesiaca cyklu i zapisuje plan cyklu (budzet + limity).
+  async function syncPlanFromSheet(cycle, why){
+    var settings = state.settings || {};
+    var mk = cycleMonthKey(settings.paydayDay || 10, cycle.start); // "RRRR-MM"
+    var year = Number(mk.slice(0,4)), month = Number(mk.slice(5,7));
+    var tabName = PL_MONTHS[month-1]+' '+String(year).slice(2);
+    state.sheetSync = { busy:true, text:'Pobieram limity z arkusza (zak\u0142adka \u201e'+tabName+'\u201d)\u2026' };
+    renderDashboard();
+    try{
+      var mcp = null;
+      try{ mcp = await window.claude.use('mcp'); }catch(e){ mcp = null; }
+      if(!mcp) throw { code:'no_mcp' };
+      var res = await mcp.callTool(BM_SERVER, BM_TOOL, { fileId:BM_FILE_ID, exportMimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, { cache:false });
+      var p = res && res.payload;
+      if(typeof p==='string'){ try{ p = JSON.parse(p); }catch(e){} }
+      var b64 = p && (p.content || p.data);
+      if(!b64) throw { code:'no_content' };
+      var X = await loadXlsxLib();
+      var wb = X.read(b64, { type:'base64' });
+      var want = normTxt(tabName);
+      var sheetName = wb.SheetNames.filter(function(n){ return normTxt(n)===want; })[0];
+      if(!sheetName) throw { code:'no_tab', tab:tabName };
+      var rows = X.utils.sheet_to_json(wb.Sheets[sheetName], { header:1, raw:true, defval:null });
+      var a1 = Number((rows[0]||[])[0]), a2 = Number((rows[1]||[])[0]);
+      if(a1!==month || a2!==year) throw { code:'not_ready', tab:sheetName };
+      var out = planFromRows(rows, settings, cycle);
+      if(!out.count || !(out.total>0)) throw { code:'empty', tab:sheetName };
+      var addedCats = [];
+      out.unmatched.forEach(function(u){ if(addedCats.indexOf(u.name)===-1) addedCats.push(u.name); });
+      if(addedCats.length){
+        var groups = cloneCategoryGroups(settings.categories || DEFAULT_CATEGORY_GROUPS);
+        var gInne = groups.filter(function(x){ return normTxt(x.name)==='inne'; })[0];
+        if(!gInne){ gInne = { name:'Inne', items:[] }; groups.push(gInne); }
+        addedCats.forEach(function(n){ if(gInne.items.indexOf(n)===-1) gInne.items.push(n); });
+        await db.doc('settings/config').update({ categories:groups });
+        settings = Object.assign({}, settings, { categories:groups });
+        state.settings = settings;
+        out = planFromRows(rows, settings, cycle);
+      }
+      var prev = planForCycle(settings, cycle);
+      var key = planKeyFor(cycle);
+      var doc = { budget:out.budget, buffer:(prev.buffer!=null ? prev.buffer : (settings.buffer||0)), categoryLimits:out.limits,
+                  source:{ sheet:sheetName, at:Date.now(), why:why||'' }, income:out.income, savings:out.savings };
+      if(out.planLeft!=null) doc.planLeft = out.planLeft;
+      await db.collection('plans').doc(key).set(doc);
+      state.plans[key] = doc;
+      var msg = 'Limity pobrane z zak\u0142adki \u201e'+sheetName+'\u201d: bud\u017cet na wydatki zmienne '+fmtPLN(out.budget)+', limit\u00f3w: '+Object.keys(out.limits).length+'.';
+      if(addedCats.length) msg += ' Nowe kategorie dodane z arkusza (grupa Inne): '+addedCats.join(', ')+'.';
+      msg += ' Przych\u00f3d w planie: '+fmtPLN(Object.keys(out.income).reduce(function(a,k){ return a+out.income[k]; },0))+', oszcz\u0119dno\u015bci: '+fmtPLN(Object.keys(out.savings).reduce(function(a,k){ return a+out.savings[k]; },0))+'.';
+      state.sheetSync = { ok:true, text:msg };
+    }catch(e){
+      state.sheetSync = { ok:false, text:sheetErrText(e) };
+    }
+    renderDashboard();
+  }
+
+  // Automat: nowy cykl bez planu z arkusza -> pobierz raz na otwarcie aplikacji.
+  function maybeAutoSync(){
+    return; // wersja dla widzow: plan tylko z pliku, recznie
+    if(state.autoSyncTried || !state.settings || !state.settings.setupDone || !state.plansLoaded || !db) return;
+    var st = computeStats(state.settings, state.transactions || []);
+    if(toISODate(st.cycle.start) < BM_AUTO_FROM) return;
+    var key = planKeyFor(st.cycle);
+    var p = state.plans && state.plans[key];
+    if(p && p.source) return;
+    state.autoSyncTried = true;
+    syncPlanFromSheet(st.cycle, 'auto');
+  }
+
+  // ---------- wersja dla widzow: pamiec w telefonie zamiast Claude ----------
+  // Dane trzymane w localStorage tej przegladarki (klucze z prefiksem "dotrwaj.v1.").
+  // API jak w Claude db: doc(path)/collection(name), set/update/delete/add, onSnapshot.
+  var LS_PREFIX = 'dotrwaj.v1.';
+  var LS_COLLECTIONS = ['settings', 'plans', 'transactions', 'accounts'];
+  var memStore = {};
+  var storageOk = (function(){
+    try{ var k = LS_PREFIX + 'probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; }catch(e){ return false; }
+  })();
+  function lsRead(col){
+    if(!storageOk) return memStore[col] || {};
+    try{ return JSON.parse(localStorage.getItem(LS_PREFIX + col) || '{}') || {}; }catch(e){ return {}; }
+  }
+  function lsWrite(col, obj){
+    if(!storageOk){ memStore[col] = obj; return; }
+    localStorage.setItem(LS_PREFIX + col, JSON.stringify(obj));
+  }
+  function deepCopy(o){ return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  var lsListeners = {}; // col -> [{id|null, cb}]
+  function lsNotify(col){
+    var ls = (lsListeners[col] || []).slice();
+    setTimeout(function(){ ls.forEach(function(l){ try{ l.cb(l.id ? docSnap(col, l.id) : colSnap(col)); }catch(e){ console.error(e); } }); }, 0);
+  }
+  function docSnap(col, id){
+    var all = lsRead(col), has = Object.prototype.hasOwnProperty.call(all, id), d = has ? all[id] : null;
+    return { id:id, exists:has, data:function(){ return deepCopy(d); } };
+  }
+  function colSnap(col){
+    var all = lsRead(col);
+    var docs = Object.keys(all).map(function(id){ var d = all[id]; return { id:id, exists:true, data:function(){ return deepCopy(d); } }; });
+    return { docs:docs, size:docs.length, empty:!docs.length, forEach:function(f){ docs.forEach(f); }, metadata:{ fromCache:false } };
+  }
+  function lsWriteDoc(col, id, fn){
+    return new Promise(function(res, rej){
+      try{ var all = lsRead(col); fn(all); lsWrite(col, all); lsNotify(col); res(); }
+      catch(e){ rej({ code:'storage', message:String(e && e.message || e) }); }
+    });
+  }
+  function docRef(col, id){
+    return {
+      id: id,
+      get: function(){ return Promise.resolve(docSnap(col, id)); },
+      set: function(data){ return lsWriteDoc(col, id, function(all){ all[id] = deepCopy(data); }); },
+      update: function(patch){ return lsWriteDoc(col, id, function(all){ all[id] = Object.assign({}, all[id] || {}, deepCopy(patch)); }); },
+      delete: function(){ return lsWriteDoc(col, id, function(all){ delete all[id]; }); },
+      onSnapshot: function(cb){
+        (lsListeners[col] = lsListeners[col] || []).push({ id:id, cb:cb });
+        setTimeout(function(){ cb(docSnap(col, id)); }, 0);
+        return function(){ lsListeners[col] = (lsListeners[col] || []).filter(function(l){ return l.cb !== cb; }); };
+      }
+    };
+  }
+  function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  var LocalDB = {
+    doc: function(path){ var p = String(path).split('/'); return docRef(p[0], p[1]); },
+    collection: function(col){
+      return {
+        doc: function(id){ return docRef(col, id || newId()); },
+        add: function(data){ var id = newId(); return docRef(col, id).set(data).then(function(){ return { id:id }; }); },
+        get: function(){ return Promise.resolve(colSnap(col)); },
+        onSnapshot: function(cb){
+          (lsListeners[col] = lsListeners[col] || []).push({ id:null, cb:cb });
+          setTimeout(function(){ cb(colSnap(col)); }, 0);
+          return function(){ lsListeners[col] = (lsListeners[col] || []).filter(function(l){ return l.cb !== cb; }); };
+        }
+      };
+    }
+  };
+  // pierwsze uruchomienie: dwa konta startowe
+  (function seedAccounts(){
+    try{
+      if(storageOk && localStorage.getItem(LS_PREFIX + 'accounts') != null) return;
+      if(!storageOk && memStore.accounts) return;
+      lsWrite('accounts', {
+        karta: { name:'Karta', group:'Konta', order:1, opening:0, asOf:0 },
+        gotowka: { name:'Got\u00f3wka w portfelu', group:'Konta', order:2, opening:0, asOf:0 }
+      });
+    }catch(e){}
+  })();
+  // prosba do przegladarki, zeby nie czyscila danych sama (dziala glownie na Androidzie)
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
+  // zapis pliku na telefonie: na iPhonie/Androidzie okno "Udostepnij" (Zapisz w Plikach), inaczej zwykle pobieranie
+  function saveFileToDevice(filename, text, mime){
+    var blob = new Blob([text], { type:mime });
+    function viaLink(){
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = filename; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
+      return Promise.resolve();
+    }
+    try{
+      var file = new File([blob], filename, { type:mime });
+      var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if(mobile && navigator.canShare && navigator.canShare({ files:[file] })){
+        return navigator.share({ files:[file], title:filename }).catch(function(e){
+          if(e && e.name === 'AbortError') throw { code:'declined' };
+          return viaLink();
+        });
+      }
+    }catch(e){}
+    return viaLink();
+  }
+  var LocalDownloads = { save:function(o){ return saveFileToDevice(o.filename, o.data, 'text/csv;charset=utf-8'); } };
+
+  // ---------- kopia zapasowa (caly stan aplikacji w jednym pliku) ----------
+  function backupLabel(ts){
+    if(!ts) return 'jeszcze nie by\u0142o kopii';
+    var d = new Date(ts);
+    return 'ostatnia kopia: ' + pad(d.getDate()) + '.' + pad(d.getMonth()+1) + '.' + d.getFullYear();
+  }
+  function makeBackup(){
+    var data = {};
+    LS_COLLECTIONS.forEach(function(c){ data[c] = lsRead(c); });
+    var now = new Date();
+    var payload = { app:'dotrwaj', version:1, exportedAt:now.toISOString(), data:data };
+    var name = 'dotrwaj-kopia-' + toISODate(now) + '.json';
+    return saveFileToDevice(name, JSON.stringify(payload), 'application/json').then(function(){
+      return db.doc('settings/config').update({ lastBackupAt: Date.now() });
+    }).then(function(){ showToast('Kopia zapisana. Trzymaj plik w bezpiecznym miejscu (np. iCloud Drive albo Dysk Google).'); })
+      .catch(function(e){ if(!(e && e.code === 'declined')) showToast('Nie uda\u0142o si\u0119 zapisa\u0107 kopii.'); });
+  }
+  function readFileText(file){
+    return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result)); }; r.onerror = rej; r.readAsText(file); });
+  }
+  function restoreBackup(file){
+    return readFileText(file).then(function(txt){
+      var p; try{ p = JSON.parse(txt); }catch(e){ throw { msg:'To nie jest plik kopii Dotrwaj.' }; }
+      if(!p || p.app !== 'dotrwaj' || !p.data || typeof p.data !== 'object') throw { msg:'To nie jest plik kopii Dotrwaj.' };
+      LS_COLLECTIONS.forEach(function(c){ lsWrite(c, (p.data[c] && typeof p.data[c] === 'object') ? p.data[c] : {}); });
+      location.reload();
+    }).catch(function(e){ showToast((e && e.msg) || 'Nie uda\u0142o si\u0119 wczyta\u0107 kopii.'); });
+  }
+  // ukryte pola wyboru pliku, wspolne dla calej aplikacji
+  function pickFile(accept, onPick){
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = accept; inp.style.display = 'none';
+    inp.onchange = function(){ var f = inp.files && inp.files[0]; inp.remove(); if(f) onPick(f); };
+    document.body.appendChild(inp); inp.click();
+  }
+
+  // ---------- plan miesiaca z pliku arkusza (zamiast polaczenia Claude z Google Drive) ----------
+  function planFileErrText(e){
+    var code = e && e.code;
+    if(code==='lib') return 'Nie uda\u0142o si\u0119 wczyta\u0107 czytnika arkusza. Sprawd\u017a internet i spr\u00f3buj jeszcze raz.';
+    if(code==='read') return 'Nie uda\u0142o si\u0119 odczyta\u0107 pliku. Wybierz plik arkusza (.xlsx) pobrany z Arkuszy Google.';
+    if(code==='no_tab') return 'W pliku nie ma zak\u0142adki \u201e'+e.tab+'\u201d. Pobierz ca\u0142y arkusz jako .xlsx i spr\u00f3buj jeszcze raz. Limity zosta\u0142y bez zmian.';
+    if(code==='not_ready') return 'Zak\u0142adka \u201e'+e.tab+'\u201d nie jest jeszcze zabud\u017cetowana na ten miesi\u0105c. Limity zosta\u0142y bez zmian.';
+    if(code==='empty') return 'W zak\u0142adce \u201e'+e.tab+'\u201d nie znalaz\u0142em bud\u017cet\u00f3w wydatk\u00f3w. Limity zosta\u0142y bez zmian.';
+    return 'Nie uda\u0142o si\u0119 wczyta\u0107 planu z pliku. Limity zosta\u0142y bez zmian.';
+  }
+  async function syncPlanFromFile(file, cycle){
+    var settings = state.settings || {};
+    var mk = cycleMonthKey(settings.paydayDay || 10, cycle.start);
+    var year = Number(mk.slice(0,4)), month = Number(mk.slice(5,7));
+    var tabName = PL_MONTHS[month-1]+' '+String(year).slice(2);
+    state.sheetSync = { busy:true, text:'Wczytuj\u0119 plan z pliku (zak\u0142adka \u201e'+tabName+'\u201d)\u2026' };
+    renderDashboard();
+    try{
+      var X = await loadXlsxLib();
+      var buf;
+      try{ buf = await file.arrayBuffer(); }catch(e){ throw { code:'read' }; }
+      var wb;
+      try{ wb = X.read(new Uint8Array(buf), { type:'array' }); }catch(e){ throw { code:'read' }; }
+      var want = normTxt(tabName);
+      var sheetName = wb.SheetNames.filter(function(n){ return normTxt(n)===want; })[0];
+      var single = !sheetName && wb.SheetNames.length === 1;
+      if(single) sheetName = wb.SheetNames[0];
+      if(!sheetName) throw { code:'no_tab', tab:tabName };
+      var rows = X.utils.sheet_to_json(wb.Sheets[sheetName], { header:1, raw:true, defval:null });
+      if(!single){
+        var a1 = Number((rows[0]||[])[0]), a2 = Number((rows[1]||[])[0]);
+        if(a1!==month || a2!==year) throw { code:'not_ready', tab:sheetName };
+      }
+      var out = planFromRows(rows, settings, cycle);
+      if(!out.count || !(out.total>0)) throw { code:'empty', tab:sheetName };
+      var addedCats = [];
+      out.unmatched.forEach(function(u){ if(addedCats.indexOf(u.name)===-1) addedCats.push(u.name); });
+      if(addedCats.length){
+        var groups = cloneCategoryGroups(settings.categories || DEFAULT_CATEGORY_GROUPS);
+        var gInne = groups.filter(function(x){ return normTxt(x.name)==='inne'; })[0];
+        if(!gInne){ gInne = { name:'Inne', items:[] }; groups.push(gInne); }
+        addedCats.forEach(function(n){ if(gInne.items.indexOf(n)===-1) gInne.items.push(n); });
+        await db.doc('settings/config').update({ categories:groups });
+        settings = Object.assign({}, settings, { categories:groups });
+        state.settings = settings;
+        out = planFromRows(rows, settings, cycle);
+      }
+      var prev = planForCycle(settings, cycle);
+      var key = planKeyFor(cycle);
+      var doc = { budget:out.budget, buffer:(prev.buffer!=null ? prev.buffer : (settings.buffer||0)), categoryLimits:out.limits,
+                  source:{ sheet:sheetName, at:Date.now(), why:'plik' }, income:out.income, savings:out.savings };
+      if(out.planLeft!=null) doc.planLeft = out.planLeft;
+      await db.collection('plans').doc(key).set(doc);
+      state.plans[key] = doc;
+      var msg = 'Plan wczytany z zak\u0142adki \u201e'+sheetName+'\u201d: bud\u017cet na wydatki '+fmtPLN(out.budget)+', limit\u00f3w: '+Object.keys(out.limits).length+'.';
+      if(addedCats.length) msg += ' Nowe kategorie z arkusza (grupa Inne): '+addedCats.join(', ')+'.';
+      state.sheetSync = { ok:true, text:msg };
+    }catch(e){
+      state.sheetSync = { ok:false, text:planFileErrText(e) };
+    }
+    renderDashboard();
+  }
+
+  // przyciski kopii zapasowej dzialaja w kazdym widoku (ustawienia, konfiguracja, baner na Starcie)
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-backup]') : null;
+    if(!t) return;
+    var act = t.getAttribute('data-backup');
+    if(act === 'save') makeBackup();
+    else if(act === 'load'){
+      if((state.transactions || []).length && !window.confirm('Wczyta\u0107 kopi\u0119? Zast\u0105pi wszystko, co jest teraz w aplikacji na tym telefonie.')) return;
+      pickFile('application/json,.json', restoreBackup);
+    }
+    else if(act === 'later'){ state.backupBannerHidden = true; renderDashboard(); }
+  });
+
+
+  // ---------- boot ----------
+  async function boot(){
+    db = LocalDB;
+    state.dbAvailable = true;
+    downloadsCap = LocalDownloads;
+    if(!storageOk) setTimeout(function(){ showToast('Ta przegl\u0105darka nie pozwala zapisywa\u0107 danych (tryb prywatny?). Wpisy znikn\u0105 po zamkni\u0119ciu strony.'); }, 800);
+
+    db.doc('settings/config').onSnapshot(function(snap){
+      state.settings = snap.exists ? snap.data() : { setupDone:false, buffer:300, paydayDay:10, categories:cloneCategoryGroups(DEFAULT_CATEGORY_GROUPS), incomeCategories:DEFAULT_INCOME_CATEGORIES.slice(), fixedCosts:[], fixedPaid:{} };
+      render();
+    }, function(){ });
+
+    db.collection('plans').onSnapshot(function(qs){
+      var m = {};
+      qs.docs.forEach(function(doc){ m[doc.id] = doc.data() || {}; });
+      state.plans = m;
+      state.plansLoaded = true;
+      render();
+      maybeAutoSync();
+    }, function(){ });
+
+    db.collection('transactions').onSnapshot(function(qs){
+      state.transactions = qs.docs.map(function(doc){
+        var data = doc.data() || {};
+        return Object.assign({id:doc.id}, data);
+      });
+      render();
+    }, function(err){
+      state.transactions = state.transactions || [];
+      state.txLoadError = true;
+      render();
+    });
+
+    db.collection('accounts').onSnapshot(function(qs){
+      state.accounts = qs.docs.map(function(doc){
+        var data = doc.data() || {};
+        return Object.assign({id:doc.id}, data);
+      });
+      render();
+    }, function(){ });
+  }
+
+  document.addEventListener('keydown', function(e){
+    var bd = document.getElementById('sheet-backdrop');
+    if(!bd || !bd.classList.contains('open') || e.metaKey || e.ctrlKey || e.altKey) return;
+    var tg = e.target && e.target.tagName;
+    if(tg==='INPUT' || tg==='TEXTAREA' || tg==='SELECT') return;
+    var k = e.key, m = (k>='0' && k<='9' && k.length===1) ? k : ((k===',' || k==='.') ? ',' : (k==='Backspace' ? 'del' : null));
+    if(!m) return;
+    var b = bd.querySelector('[data-kp="'+m+'"]');
+    if(b){ e.preventDefault(); b.click(); }
+  });
+
+  boot();
+})();
+</script>
+
+</body></html>
