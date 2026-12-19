@@ -1039,9 +1039,18 @@
       return;
     }
     if(!state.settings.setupDone){
+      if(state.view==='setup' && document.getElementById('btn-save-settings')){ // nie kasuj wpisanego formularza, odswiez tylko konta
+        var accList = document.getElementById('acc-list');
+        if(accList && !accList.contains(document.activeElement)){
+          accList.innerHTML = computeAccountBalances(state.accounts || [], state.transactions || []).map(function(a){ return accountRowHtml(a, a.balance); }).join('');
+        }
+        return;
+      }
+      state.view = 'setup';
       renderSetup();
       return;
     }
+    if(state.view==='setup') state.view = null;
     if(state.view==='settings') return; // nie wyrzucaj z ustawień przy odświeżeniu danych
     renderDashboard();
   }
@@ -2179,6 +2188,7 @@
 
   function renderSettings(){
     state.view = 'settings';
+    state.settingsDirty = false;
     var s = state.settings;
     var today0 = new Date(); today0.setHours(0,0,0,0);
     var pd0 = s.paydayDay||10;
@@ -2323,7 +2333,10 @@
     var d = cfg.draft;
     var pl = (!cfg.isSetup && d.plans) ? d.plans[d.planTargetKey] : null;
     var closeBtn = document.getElementById('btn-close-settings');
-    if(closeBtn) closeBtn.onclick = function(){ state.view = null; render(); };
+    if(closeBtn) closeBtn.onclick = function(){
+      if(state.settingsDirty && !window.confirm('Masz niezapisane zmiany. Wyjść bez zapisywania?')) return;
+      state.settingsDirty = false; state.view = null; render();
+    };
 
     document.getElementById('add-group').onclick = function(){
       var inp = document.getElementById('new-group-name');
@@ -2894,6 +2907,21 @@
       '<div class="add-row"><input id="new-acc-name" placeholder="Nowe konto, np. Oszcz\u0119dno\u015bci"><input id="new-acc-bal" class="mono" type="text" inputmode="decimal" placeholder="Ile masz" style="max-width:110px"><button id="add-acc" type="button">+</button></div>'+
     '</div>';
   }
+  function markSettingsDirty(e){
+    if(state.view !== 'settings') return;
+    var el = e.target; if(!el || !el.closest || !el.closest('#app')) return;
+    if(e.type === 'click'){
+      var b = el.closest('button'); if(!b) return;
+      if(b.id === 'add-acc' || b.id === 'btn-close-settings' || b.id === 'btn-save-settings' || b.hasAttribute('data-accdel-id') || b.hasAttribute('data-backup')) return;
+      if(!(b.className.indexOf('rm') !== -1 || /^add-|restore/.test(b.id || '') || b.hasAttribute('data-repeat') || /data-(rm|fc|add)/.test(b.outerHTML.slice(0,200)))) return;
+    } else {
+      if(el.hasAttribute('data-accbal-id') || el.id === 'new-acc-name' || el.id === 'new-acc-bal') return;
+    }
+    state.settingsDirty = true;
+  }
+  document.addEventListener('input', markSettingsDirty, true);
+  document.addEventListener('change', markSettingsDirty, true);
+  document.addEventListener('click', markSettingsDirty, true);
   function parseMoney(v){ var n = parseFloat(String(v||'').replace(/\s/g,'').replace(',', '.')); return isNaN(n) ? null : Math.round(n*100)/100; }
   document.addEventListener('change', function(e){
     var el = e.target; if(!el || !el.getAttribute) return;
