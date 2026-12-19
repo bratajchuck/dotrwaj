@@ -733,7 +733,16 @@
     }).reduce(function(s,t){ return s+(t.amount||0); },0);
     var plan = planForCycle(settings, cycle);
     if(plan.source) extraIncome = 0; // plan z arkusza zawiera juz caly przychod
-    var budget = (plan.budget||0) + extraIncome, buffer = plan.buffer||0;
+    var budgetBase = plan.budget||0;
+    if(!plan.source){
+      // wersja dla widzow: budzet liczy sie sam = wyplata w tym cyklu - rachunki stale - bufor
+      var salaryAuto = transactions.filter(function(t){ return t.type==='wpływ' && t.category==='Wynagrodzenie' && txInCycle(t, cycle); })
+        .reduce(function(s,t){ return s+(t.amount||0); },0);
+      var fixedAuto = (settings.fixedCosts||[]).filter(function(fc){ return (!fc.startCycle || fc.startCycle < endStr) && (!fc.endCycle || fc.endCycle > startStr); })
+        .reduce(function(s,fc){ return s+(Number(fc.amount)||0); },0);
+      budgetBase = Math.max(0, salaryAuto - fixedAuto - (plan.buffer||0));
+    }
+    var budget = budgetBase + extraIncome, buffer = plan.buffer||0;
     var pool = budget+buffer;
     var remainingPool = pool - spent;
     var daysLeft = Math.max(1, Math.round((cycle.end - today)/86400000));
@@ -2086,11 +2095,11 @@
   // przykladowe rachunki stale na start (widz zmienia kwoty albo usuwa)
   function exampleFixedCosts(){
     return [
-      { id:uid(), name:'Najem', amount:1500, dueDay:10, category:'Najem', repeat:'monthly' },
-      { id:uid(), name:'Prąd', amount:150, dueDay:15, category:'Elektryczność', repeat:'monthly' },
-      { id:uid(), name:'Internet', amount:60, dueDay:9, category:'Internet', repeat:'monthly' },
-      { id:uid(), name:'Telefon', amount:40, dueDay:20, category:'Telefon komórkowy', repeat:'monthly' },
-      { id:uid(), name:'Subskrypcje (np. Netflix, Spotify)', amount:50, dueDay:5, category:'Aplikacje', repeat:'monthly' }
+      { id:uid(), name:'Najem', amount:null, dueDay:10, category:'Najem', repeat:'monthly' },
+      { id:uid(), name:'Prąd', amount:null, dueDay:15, category:'Elektryczność', repeat:'monthly' },
+      { id:uid(), name:'Internet', amount:null, dueDay:9, category:'Internet', repeat:'monthly' },
+      { id:uid(), name:'Telefon', amount:null, dueDay:20, category:'Telefon komórkowy', repeat:'monthly' },
+      { id:uid(), name:'Subskrypcje (np. Netflix, Spotify)', amount:null, dueDay:5, category:'Aplikacje', repeat:'monthly' }
     ];
   }
 
@@ -2143,7 +2152,8 @@
         d.planKeys.map(function(k){ return '<option value="'+k+'"'+(k===d.planTargetKey?' selected':'')+'>'+esc(d.planLabels[k])+'</option>'; }).join('')+
         '</select><div class="hint" style="display:block;margin-top:6px;color:var(--muted);font-size:12.5px;">Zmiany zapisują się tylko dla wybranego cyklu. Następny cykl bez własnego planu dziedziczy bieżący.</div></div>';
     }
-    html += '<div class="field"><label>Budżet na cykl (do wypłaty)</label><input class="mono" id="s-budget" type="number" inputmode="decimal" step="1" min="0" value="'+(pl?pl.budget:d.budget)+'" placeholder="np. 2000"></div>';
+    html += '<input id="s-budget" type="hidden" value="'+(pl?pl.budget:d.budget)+'">'+
+      '<div class="hint" style="display:block;margin-bottom:12px;color:var(--muted);font-size:12.5px;">Budżet liczy się sam: wypłata minus rachunki stałe minus bufor. Wpisz wypłatę przez plus, a aplikacja policzy, ile możesz wydać do następnej.</div>';
     html += '<div class="field"><label>Bufor bezpieczeństwa</label><input class="mono" id="s-buffer" type="number" inputmode="decimal" step="1" min="0" value="'+(pl?pl.buffer:d.buffer)+'"></div>';
     html += '<div class="field"><label>Dzień wypłaty (dzień miesiąca)</label><input class="mono" id="s-payday" type="number" min="1" max="31" value="'+d.paydayDay+'"></div>';
     html += '</div>';
@@ -2183,7 +2193,7 @@
       html += '<div class="fc-block" data-fc="'+i+'">'+
         '<div class="fc-row1">'+
           '<input data-fc-name="'+i+'" value="'+esc(f.name)+'" placeholder="Nazwa">'+
-          '<input class="mono" data-fc-amt="'+i+'" type="text" inputmode="decimal" value="'+String(f.amount==null?'':f.amount).replace('.', ',')+'" placeholder="Kwota">'+
+          '<input class="mono" data-fc-amt="'+i+'" type="text" inputmode="decimal" value="'+String((f.amount==null||f.amount===0)?'':f.amount).replace('.', ',')+'" placeholder="Kwota">'+
           '<button class="rm" data-rm-fc="'+i+'">'+ICON.trash+'</button>'+
         '</div>'+
         '<div class="fc-row2" style="margin-bottom:6px;"><select data-fc-cat="'+i+'" style="flex:1"><option value="">Kategoria: brak</option>'+
@@ -2206,11 +2216,7 @@
       '<div class="hint" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;">Nowa pozycja startuje jako "co miesiąc" — typ i interwał zmienisz poniżej po dodaniu.</div></div>';
 
     html += '<button class="btn" id="btn-save-settings">'+esc(cfg.saveLabel)+'</button>';
-    if(cfg.isSetup){
-      html += '<div class="card"><div class="section-title" style="margin-bottom:6px;"><h2>Masz kopi\u0119 z innego telefonu?</h2></div>'+
-        '<div class="hint" style="display:block;margin-bottom:10px;color:var(--muted);font-size:12.5px;">Wczytaj plik kopii zapasowej Dotrwaj, a wr\u00f3c\u0105 wszystkie wpisy, kategorie i ustawienia.</div>'+
-        '<button class="btn secondary" data-backup="load" type="button">Wczytaj kopi\u0119 zapasow\u0105</button></div>';
-    } else {
+    if(!cfg.isSetup){
       html += '<div class="card"><div class="section-title" style="margin-bottom:6px;"><h2>Kopia zapasowa</h2></div>'+
         '<div class="hint" style="display:block;margin-bottom:10px;color:var(--muted);font-size:12.5px;">Twoje wpisy s\u0105 tylko w tym telefonie. Raz w miesi\u0105cu zapisz kopi\u0119 w bezpiecznym miejscu (iCloud Drive, Dysk Google). Przy zmianie telefonu wczytasz j\u0105 jednym przyciskiem. '+backupLabel((state.settings||{}).lastBackupAt)+'.</div>'+
         '<button class="btn" data-backup="save" type="button">Zr\u00f3b kopi\u0119 zapasow\u0105</button>'+
