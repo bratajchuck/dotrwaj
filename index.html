@@ -796,7 +796,7 @@
 
     var fixedPaidIds = (settings.fixedPaid && settings.fixedPaid[cycle.key]) || [];
     var fixedCosts = settings.fixedCosts || [];
-    var upcomingFixed = fixedCosts.filter(function(fc){ return Number(fc.amount)>0 && (!fc.startCycle || fc.startCycle < endStr) && (!fc.endCycle || fc.endCycle > startStr); }).map(function(fc){
+    var upcomingFixed = fixedCosts.filter(function(fc){ return (!fc.startCycle || fc.startCycle < endStr) && (!fc.endCycle || fc.endCycle > startStr); }).map(function(fc){
       var paid = fixedPaidIds.indexOf(fc.id) !== -1;
       if(fc.repeat==='interval'){
         var intervalDays = fc.intervalDays || 14;
@@ -1187,7 +1187,7 @@
         dueSoon.forEach(function(f){
           var late = f.dueStr < todayStr;
           html += '<div class="fixed-row"><div class="name">'+esc(f.name)+'<span class="due'+(late?' late':'')+'">'+(late?'po terminie, ':'')+'do '+fmtDateShort(f.dueStr)+'</span></div>'+
-            '<div class="amt mono">'+fmtPLN(f.amount)+'</div>'+
+            '<div class="amt mono">'+(Number(f.amount)>0?fmtPLN(f.amount):'<span style="color:var(--muted)">kwota?</span>')+'</div>'+
             '<button type="button" class="pay-btn" data-toggle-fixed="'+f.id+'">Zap\u0142a\u0107</button></div>';
         });
         html += '</div></div>';
@@ -1354,7 +1354,7 @@
           var late = f.dueStr && f.dueStr < todayStr;
           html += '<div class="fixed-row">'+
             '<div class="name">'+esc(f.name)+'<span class="due'+(late?' late':'')+'">'+fixedDueLabel(f)+(late?', po terminie':'')+'</span></div>'+
-            '<div class="amt mono">'+fmtPLN(f.amount)+'</div>'+
+            '<div class="amt mono">'+(Number(f.amount)>0?fmtPLN(f.amount):'<span style="color:var(--muted)">kwota?</span>')+'</div>'+
             '<button type="button" class="pay-btn" data-toggle-fixed="'+f.id+'">Zap\u0142a\u0107</button>'+
           '</div>';
         });
@@ -1368,7 +1368,7 @@
             html += '<div class="fixed-row paid">'+
               '<button class="check on" data-toggle-fixed="'+f.id+'">'+ICON.check+'</button>'+
               '<div class="name">'+esc(f.name)+'<span class="due">'+fixedDueLabel(f)+'</span></div>'+
-              '<div class="amt mono">'+fmtPLN(f.amount)+'</div>'+
+              '<div class="amt mono">'+(Number(f.amount)>0?fmtPLN(f.amount):'<span style="color:var(--muted)">kwota?</span>')+'</div>'+
             '</div>';
           });
           html += '</div>';
@@ -2097,6 +2097,17 @@
 
   function toggleFixed(id, payAccount){
     var s = state.settings;
+    var fcAsk = (s.fixedCosts||[]).filter(function(f){ return f.id===id; })[0];
+    var paidNow = ((s.fixedPaid||{})[computeStats(s, state.transactions).cycle.key]||[]).indexOf(id)!==-1;
+    if(fcAsk && !paidNow && !(Number(fcAsk.amount)>0)){
+      var ans = window.prompt('Ile zapłaciłeś za: '+fcAsk.name+'?', '');
+      if(ans===null) return;
+      var val = parseFloat(String(ans).replace(/\s/g,'').replace(',', '.'));
+      if(!(val>0)){ showToast('Wpisz kwotę większą od zera.'); return; }
+      var newFc = (s.fixedCosts||[]).map(function(f){ return f.id===id ? Object.assign({}, f, {amount:val}) : f; });
+      s = state.settings = Object.assign({}, s, {fixedCosts:newFc});
+      db.doc('settings/config').update({fixedCosts:newFc}).catch(function(){});
+    }
     var stats = computeStats(s, state.transactions);
     var key = stats.cycle.key;
     var current = (s.fixedPaid && s.fixedPaid[key]) || [];
