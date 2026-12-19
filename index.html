@@ -274,6 +274,9 @@
     display:flex; align-items:center; justify-content:center; color:var(--muted); flex:none;
   }
   .list-editor .rm svg{width:13px; height:13px;}
+  .rm{width:32px; height:32px; border-radius:999px; border:1px solid var(--danger); background:var(--danger-soft); color:var(--danger); display:flex; align-items:center; justify-content:center; flex:none; padding:0;}
+  .rm svg{width:15px; height:15px; display:block;}
+  .btn-restore{margin-top:10px; background:none; border:none; color:var(--accent); font-weight:600; font-size:13.5px; padding:6px 0;}
   .add-row{display:flex; gap:8px; margin-top:8px;}
   .add-row input{flex:1;}
   .add-row button{
@@ -1225,7 +1228,7 @@
             '<button class="btn" id="btn-end-yes" type="button" style="margin-top:10px;">Tak, zako\u0144cz cykl</button>'+
             '<button class="btn ghost" id="btn-end-no" type="button" style="margin-top:8px;">Anuluj</button>'
           : '<button class="btn secondary" id="btn-end-cycle" type="button" style="margin-top:12px;"'+(state.endingCycle ? ' disabled' : '')+'>'+(state.endingCycle ? 'Zapisywanie\u2026' : 'Zako\u0144cz cykl teraz')+'</button>')+
-        '<button class="btn ghost" id="btn-sheet-sync" style="margin-top:8px;"'+(state.sheetSync && state.sheetSync.busy ? ' disabled' : '')+'>Wczytaj plan z pliku</button>'+
+        '<button class="btn ghost" id="btn-sheet-sync" style="margin-top:8px;"'+(state.sheetSync && state.sheetSync.busy ? ' disabled' : '')+' disabled aria-disabled="true" title="Połączenie z arkuszem pojawi się wkrótce">🔒 Plan z arkusza: wkrótce</button>'+
         (state.sheetSync ? '<div class="lim-due" id="sheet-sync-msg" style="margin-top:10px;'+(state.sheetSync.ok===false ? 'color:var(--danger);' : '')+'">'+esc(state.sheetSync.text)+
           (state.sheetSync.busy ? '' : ' <button class="link-btn" id="btn-sheet-sync-close">Ukryj</button>')+'</div>' : '')+
       '</div>';
@@ -2180,7 +2183,7 @@
       html += '</div><div class="add-row"><input id="new-item-'+gi+'" placeholder="Nowa kategoria"><button data-add-item="'+gi+'">Dodaj</button></div>'+
       '</div>';
     });
-    html += '</div><div class="add-row"><input id="new-group-name" placeholder="Nowa grupa kategorii"><button id="add-group">Dodaj grupę</button></div></div>';
+    html += '</div><div class="add-row"><input id="new-group-name" placeholder="Nowa grupa kategorii"><button id="add-group">Dodaj grupę</button></div><button type="button" class="btn-restore" id="restore-cats">Przywróć domyślne kategorie</button></div>';
 
     d.categoryLimits = d.categoryLimits || {};
     html += '<div class="card"><div class="section-title" style="margin-bottom:8px;"><h2>Limity kategorii na cykl</h2></div>'+
@@ -2265,8 +2268,28 @@
       var v = inp.value.trim();
       if(v){ d.categories.push({name:v, items:[]}); renderSettingsForm(cfg); }
     };
+    var restoreCats = document.getElementById('restore-cats');
+    if(restoreCats) restoreCats.onclick = function(){
+      var added = 0, ordered = [];
+      DEFAULT_CATEGORY_GROUPS.forEach(function(dg){
+        var g = d.categories.filter(function(x){ return normTxt(x.name)===normTxt(dg.name); })[0] || { name:dg.name, items:[] };
+        ordered.push(g);
+      });
+      d.categories.forEach(function(g){ if(ordered.indexOf(g)===-1) ordered.push(g); });
+      d.categories.length = 0; ordered.forEach(function(g){ d.categories.push(g); });
+      DEFAULT_CATEGORY_GROUPS.forEach(function(dg, i){
+        var have = flattenGroups(d.categories).map(normTxt);
+        dg.items.forEach(function(it){ if(have.indexOf(normTxt(it))===-1){ d.categories[i].items.push(it); added++; } });
+      });
+      renderSettingsForm(cfg);
+      showToast(added ? ('Przywrócono kategorie: '+added+'. Naciśnij Zapisz na dole.') : 'Wszystkie domyślne kategorie już są.');
+    };
     app.querySelectorAll('[data-rm-group]').forEach(function(b){
-      b.onclick = function(){ d.categories.splice(Number(b.getAttribute('data-rm-group')),1); renderSettingsForm(cfg); };
+      b.onclick = function(){
+        var gi = Number(b.getAttribute('data-rm-group')), g = d.categories[gi] || {};
+        if(!window.confirm('Usunąć grupę „'+(g.name||'')+'” razem z kategoriami ('+((g.items||[]).length)+')?')) return;
+        d.categories.splice(gi,1); renderSettingsForm(cfg);
+      };
     });
     app.querySelectorAll('[data-group-name]').forEach(function(inp){
       inp.oninput = function(){ d.categories[Number(inp.getAttribute('data-group-name'))].name = inp.value; };
