@@ -745,11 +745,12 @@
     var budgetBase = plan.budget||0;
     if(!plan.source){
       // wersja dla widzow: budzet liczy sie sam = wyplata w tym cyklu - rachunki stale - bufor
-      var salaryAuto = transactions.filter(function(t){ return t.type==='wpływ' && t.category==='Wynagrodzenie' && txInCycle(t, cycle); })
+      var salaryAuto = transactions.filter(function(t){ return t.type==='wpływ' && t.category!=='Korekta salda' && txInCycle(t, cycle); })
         .reduce(function(s,t){ return s+(t.amount||0); },0);
       var fixedAuto = (settings.fixedCosts||[]).filter(function(fc){ return (!fc.startCycle || fc.startCycle < endStr) && (!fc.endCycle || fc.endCycle > startStr); })
         .reduce(function(s,fc){ return s+(Number(fc.amount)||0); },0);
       budgetBase = Math.max(0, salaryAuto - fixedAuto - (plan.buffer||0));
+      extraIncome = 0; // wszystkie wplywy sa juz w budzecie
     }
     var budget = budgetBase + extraIncome, buffer = plan.buffer||0;
     var pool = budget+buffer;
@@ -1081,7 +1082,7 @@
     var limitedByCash = haveLiquid && cashFree < stats.freeSpend - 0.005;
 
     var salaryIn = state.transactions.some(function(t){
-      return t.type==='wpływ' && t.category==='Wynagrodzenie' && txInCycle(t, stats.cycle);
+      return t.type==='wpływ' && t.category!=='Korekta salda' && txInCycle(t, stats.cycle);
     });
     var incomeCats = s.incomeCategories && s.incomeCategories.length ? s.incomeCategories : DEFAULT_INCOME_CATEGORIES;
     var canPromptSalary = incomeCats.indexOf('Wynagrodzenie')!==-1;
@@ -1125,6 +1126,10 @@
           : '<button type="button" class="st-status '+stTone+'" data-goto="budzet"><span class="dot"></span><span class="t">'+stText+'</span><span class="go">Zobacz</span></button>')+
       '</div>';
 
+      if(state.earlySalary){
+        html += '<div class="banner warn"><div><b>Wyp\u0142ata przysz\u0142a wcze\u015bniej?</b> Zacznij nowy miesi\u0105c od dzi\u015b, \u017ceby wyp\u0142ata i nowe wydatki liczy\u0142y si\u0119 do nowego miesi\u0105ca.</div>'+
+          '<button class="banner-btn" data-early-salary="yes" type="button">Zacznij</button><button class="close" data-early-salary="no" aria-label="Nie">'+ICON.close+'</button></div>';
+      }
       var lastBk = state.settings.lastBackupAt || 0;
       var needBk = state.transactions.length >= 5 && lastBk < stats.cycle.start.getTime() && !state.backupBannerHidden;
       if(needBk){
@@ -1980,6 +1985,14 @@
       });
     } else {
       payload.ts = Date.now();
+      (function(){
+        // wyplata kilka dni przed koncem miesiaca = pewnie przyszla wczesniej: zapytaj o nowy miesiac
+        if(type!=='wpływ' || payload.category!=='Wynagrodzenie') return;
+        var pd = (state.settings && state.settings.paydayDay) || 10, today0 = new Date(); today0.setHours(0,0,0,0);
+        var cyc = getCycle(pd, today0);
+        var toEnd = Math.round((cyc.end - today0)/86400000), fromStart = Math.round((today0 - cyc.start)/86400000);
+        if(toEnd <= 5 && fromStart >= 10 && txInCycle(payload, cyc)) state.earlySalary = { ts:payload.ts, date:payload.date };
+      })();
       if(payload.invoiceAmount>0){
         // wplyw z faktura: wlasne id, zeby powiazac z nim wydatek Ryczalt
         var incId = 'inc-'+payload.ts;
@@ -2865,6 +2878,24 @@
     if(!window.confirm('Usun\u0105\u0107 konto \u201e'+acc.name+'\u201d? Wpisy zostan\u0105 w historii.')) return;
     db.collection('accounts').doc(did).delete().then(function(){
       var row = document.querySelector('[data-acc-row="'+did+'"]'); if(row) row.remove();
+    });
+  });
+
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-early-salary]') : null;
+    if(!t) return;
+    var es = state.earlySalary; state.earlySalary = null;
+    if(t.getAttribute('data-early-salary') !== 'yes' || !es){ renderDashboard(); return; }
+    var pd = state.settings.paydayDay || 10;
+    var mk = cycleMonthKey(pd, fromISODate(es.date));
+    var list = (state.settings.cycleStarts || []).filter(function(x){ return cycleMonthKey(pd, fromISODate(String(x).split('@')[0])) !== mk; });
+    list.push(es.date + '@' + (es.ts - 1)); // wyplata wchodzi juz do nowego miesiaca
+    list.sort();
+    db.doc('settings/config').update({ cycleStarts:list }).then(function(){
+      state.settings = Object.assign({}, state.settings, { cycleStarts:list });
+      state.backupBannerHidden = false;
+      showToast('Nowy miesi\u0105c zacz\u0119ty od dzi\u015b. Wyp\u0142ata liczy si\u0119 ju\u017c do niego.');
+      renderDashboard();
     });
   });
 
