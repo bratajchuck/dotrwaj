@@ -1,8 +1,17 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Dotrwaj</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="theme-color" content="#15151B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dotrwaj">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Dotrwaj - darmowa aplikacja do budzetu liczonego od wyplaty do wyplaty. Dziala na iPhonie i Androidzie, dane zostaja w Twoim telefonie.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#EEF1EE; --surface:#FFFFFF; --surface-2:#E4E9E3; --border:#D5DCD3;
@@ -423,6 +432,34 @@
   .note-row input{flex:1; min-width:0;}
   .date-chip{flex:none; min-height:46px; padding:0 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); background:none; color:var(--ink); font-size:15px; font-weight:600;}
   #btn-save-tx{position:sticky; bottom:0; z-index:4; margin-top:0; box-shadow:0 8px 0 8px var(--surface);}
+
+  /* --- marka Blazeja (paleta z karuzel): grafit, papier w kratke, turkus --- */
+  :root{ --bg:#E4E4E1; --surface:#FFFFFF; --surface-2:#EEEEEB; --border:#D4D4CF; --ink:#15151B; --ink-soft:#44454B; --muted:#6F7076;
+    --accent:#15151B; --accent-soft:#D6F4F2; --accent-ink:#0B6F6A; --on-accent:#FFFFFF;
+    --good:#0B7F78; --good-soft:#D6F4F2; --teal:#2BCDC7; --tape:#4ED3CE; --grid:rgba(155,223,219,.45); }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#15151B; --surface:#1F1F26; --surface-2:#282830; --border:#34343D;
+    --ink:#ECECE9; --ink-soft:#C6C6C3; --muted:#8E8E95; --accent:#2BCDC7; --accent-soft:#163A39; --accent-ink:#7FE3DE; --on-accent:#15151B;
+    --good:#2BCDC7; --good-soft:#163A39; --grid:rgba(43,205,199,.07); } }
+  :root[data-theme="dark"]{ --bg:#15151B; --surface:#1F1F26; --surface-2:#282830; --border:#34343D;
+    --ink:#ECECE9; --ink-soft:#C6C6C3; --muted:#8E8E95; --accent:#2BCDC7; --accent-soft:#163A39; --accent-ink:#7FE3DE; --on-accent:#15151B;
+    --good:#2BCDC7; --good-soft:#163A39; --grid:rgba(43,205,199,.07); }
+  body{font-family:'Nunito',system-ui,sans-serif; background-color:var(--bg);
+    background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:26px 26px;}
+  h1,h2,h3{font-family:'Nunito',system-ui,sans-serif; font-weight:800;}
+  .amount{font-weight:800;}
+  .btn, .pill-toggle button.active, .check.on, .banner.info .banner-btn{color:var(--on-accent);}
+  .tabbar button.tab-plus{background:var(--teal); color:#15151B; box-shadow:0 8px 24px rgba(43,205,199,.45);}
+  .tabbar button.active{color:var(--accent-ink);}
+  .link-btn, .link-toggle{color:var(--accent-ink);}
+  .install-hint{background:var(--surface); border:1.5px solid var(--ink); border-radius:16px; padding:14px 14px 12px; position:relative; margin-bottom:12px;}
+  .install-hint::before{content:""; position:absolute; top:-9px; left:50%; width:96px; height:18px; margin-left:-48px; background:var(--tape); opacity:.9; transform:rotate(-2deg);}
+  .install-hint b{display:block; font-size:15px; margin-bottom:6px;}
+  .install-hint ol{margin:6px 0 8px 18px; padding:0; font-size:14px; line-height:1.5;}
+  .install-hint .why{font-size:12.5px; color:var(--muted);}
+  .install-hint .row-btns{display:flex; gap:8px; margin-top:10px;}
+  .install-hint .row-btns button{flex:1; padding:10px; border-radius:999px; font-weight:700; font-size:14px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink);}
+  .install-hint .row-btns button.go{background:var(--accent); color:var(--on-accent); border-color:var(--accent);}
 </style>
 
 <div id="app">
@@ -759,7 +796,7 @@
 
     var fixedPaidIds = (settings.fixedPaid && settings.fixedPaid[cycle.key]) || [];
     var fixedCosts = settings.fixedCosts || [];
-    var upcomingFixed = fixedCosts.filter(function(fc){ return (!fc.startCycle || fc.startCycle < endStr) && (!fc.endCycle || fc.endCycle > startStr); }).map(function(fc){
+    var upcomingFixed = fixedCosts.filter(function(fc){ return Number(fc.amount)>0 && (!fc.startCycle || fc.startCycle < endStr) && (!fc.endCycle || fc.endCycle > startStr); }).map(function(fc){
       var paid = fixedPaidIds.indexOf(fc.id) !== -1;
       if(fc.repeat==='interval'){
         var intervalDays = fc.intervalDays || 14;
@@ -1110,6 +1147,7 @@
     var fcBad = haveLiquid && fc.hasLimits && fc.end < -0.005;
     var fcVeryBad = fcBad && fc.endWithIncome < -0.005;
     if(tab==='start'){
+      html += installHintHtml();
       var dailyAmt = realFree>0 ? realFree/stats.daysLeft : 0;
       var needSalary = !salaryIn && canPromptSalary;
       var heroTone = needSalary ? 'muted' : ((realFree<0 || fcVeryBad) ? 'danger' : ((dailyAmt < 20 || fcBad) ? 'warn' : 'good'));
@@ -2104,7 +2142,7 @@
     var s = state.settings || {};
     renderSettingsForm({
       title:'Skonfiguruj Dotrwaj',
-      subtitle:'Zanim zaczniesz wpisywać wydatki, ustaw budżet na cykl, bufor bezpieczeństwa i dzień wypłaty. Wszystko możesz później zmienić w ustawieniach.',
+      subtitle:'Ustaw dzień wypłaty, ile masz teraz na koncie i swoje rachunki stałe. Resztę możesz zmienić później w ustawieniach, a wydatki wpisywać od razu.',
       saveLabel:'Rozpocznij',
       isSetup:true,
       draft:{
@@ -2168,7 +2206,7 @@
     var html = '';
     html += '<div class="topbar"><div class="brand"><h1>'+esc(cfg.title)+'</h1></div>'+
       (cfg.isSetup ? '' : '<button class="icon-btn" id="btn-close-settings">'+ICON.close+'</button>')+
-      '</div><main class="'+(cfg.isSetup?'setup-wrap':'')+'">';
+      '</div><main class="'+(cfg.isSetup?'setup-wrap':'')+'">' + (cfg.isSetup ? installHintHtml() : '');
     if(cfg.subtitle) html += '<div class="hero-sub">'+esc(cfg.subtitle)+'</div>';
 
     html += '<div class="card">';
@@ -2897,6 +2935,47 @@
       showToast('Nowy miesi\u0105c zacz\u0119ty od dzi\u015b. Wyp\u0142ata liczy si\u0119 ju\u017c do niego.');
       renderDashboard();
     });
+  });
+
+
+  // ---------- instalacja na ekranie glownym ----------
+  var deferredInstall = null;
+  function rerenderIfDashboard(){ if(state.settings && state.settings.setupDone && state.view !== 'settings') renderDashboard(); }
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredInstall = e; rerenderIfDashboard(); });
+  window.addEventListener('appinstalled', function(){ deferredInstall = null; state.installHidden = true; var h = document.querySelector('.install-hint'); if(h) h.remove(); });
+  function isStandalone(){
+    try{ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }catch(e){ return false; }
+  }
+  function installPlatform(){
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if(ios) return /CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|Line\//i.test(ua) ? 'ios-other' : 'ios';
+    if(/Android/i.test(ua)) return 'android';
+    return 'desktop';
+  }
+  function installHintHtml(){
+    if(isStandalone() || state.installHidden) return '';
+    var p = installPlatform();
+    if(p === 'desktop') return '';
+    var why = '<div class="why">Dlaczego: z ikony aplikacja dzia\u0142a jak normalna aplikacja, a Twoje wpisy s\u0105 bezpieczne. Zr\u00f3b to przed pierwszym wpisem: aplikacja z ekranu g\u0142\u00f3wnego startuje z czyst\u0105 kart\u0105.</div>';
+    var steps;
+    if(p === 'ios') steps = '<ol><li>Dotknij <b style="display:inline">Udost\u0119pnij</b> (kwadrat ze strza\u0142k\u0105 na dole ekranu).</li><li>Przewi\u0144 w d\u00f3\u0142 i wybierz <b style="display:inline">Do ekranu pocz\u0105tkowego</b>.</li><li>Otwieraj Dotrwaj ju\u017c tylko z ikony.</li></ol>';
+    else if(p === 'ios-other') steps = '<ol><li>Otw\u00f3rz ten link w <b style="display:inline">Safari</b> (w menu tej aplikacji: \u201eOtw\u00f3rz w przegl\u0105darce\u201d).</li><li>W Safari: Udost\u0119pnij, potem <b style="display:inline">Do ekranu pocz\u0105tkowego</b>.</li></ol>';
+    else steps = deferredInstall ? '<ol><li>Naci\u015bnij <b style="display:inline">Zainstaluj</b> poni\u017cej.</li><li>Otwieraj Dotrwaj ju\u017c tylko z ikony.</li></ol>'
+      : '<ol><li>W Chrome dotknij menu <b style="display:inline">\u22ee</b> (prawy g\u00f3rny r\u00f3g).</li><li>Wybierz <b style="display:inline">Dodaj do ekranu g\u0142\u00f3wnego</b> albo <b style="display:inline">Zainstaluj aplikacj\u0119</b>.</li><li>Otwieraj Dotrwaj ju\u017c tylko z ikony.</li></ol>';
+    return '<div class="install-hint"><b>Dodaj Dotrwaj do ekranu g\u0142\u00f3wnego</b>'+steps+why+
+      '<div class="row-btns">'+(p === 'android' && deferredInstall ? '<button type="button" class="go" data-install="go">Zainstaluj</button>' : '')+
+      '<button type="button" data-install="later">P\u00f3\u017aniej</button></div></div>';
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-install]') : null;
+    if(!t) return;
+    if(t.getAttribute('data-install') === 'go' && deferredInstall){
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function(){ deferredInstall = null; var h = document.querySelector('.install-hint'); if(h) h.remove(); });
+      return;
+    }
+    state.installHidden = true; var h = t.closest('.install-hint'); if(h) h.remove();
   });
 
   // ---------- boot ----------
