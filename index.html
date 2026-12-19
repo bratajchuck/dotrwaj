@@ -498,7 +498,7 @@
     {name:'Rozrywka i hobby', items:['Rozrywka','Piwko 0/napoje','Używki','Podróże','Pasja','Foto Video','Kursy','Rozwoj','Sport','Elektronika']},
     {name:'Inne', items:['Prezenty','Inne','Pożyczka']}
   ];
-  var DEFAULT_INCOME_CATEGORIES = ['Wynagrodzenie','Prezenty','Video','Inne'];
+  var DEFAULT_INCOME_CATEGORIES = ['Wynagrodzenie','Prezenty','Inne'];
 
   var state = { settings:null, plans:{}, transactions:[], accounts:[], dbAvailable:null, editingTx:null, sheetType:'wydatek', sheetDraft:null, searchQuery:'', filterCategory:'', showPaidFixed:false, tab:'start', openAccGroups:{}, recAcc:null };
   try{ var _t = localStorage.getItem('dotrwaj_tab'); if(_t && ['start','budzet','historia','konta'].indexOf(_t)!==-1) state.tab = _t; }catch(e){}
@@ -2079,9 +2079,19 @@
         paydayDay: s.paydayDay||10,
         categories: s.categories && s.categories.length ? cloneCategoryGroups(s.categories) : cloneCategoryGroups(DEFAULT_CATEGORY_GROUPS),
         incomeCategories: s.incomeCategories && s.incomeCategories.length ? s.incomeCategories.slice() : DEFAULT_INCOME_CATEGORIES.slice(),
-        fixedCosts: (s.fixedCosts||[]).map(function(f){ return Object.assign({}, f); })
+        fixedCosts: ((s.fixedCosts && s.fixedCosts.length) ? s.fixedCosts : exampleFixedCosts()).map(function(f){ return Object.assign({}, f); })
       }
     });
+  }
+  // przykladowe rachunki stale na start (widz zmienia kwoty albo usuwa)
+  function exampleFixedCosts(){
+    return [
+      { id:uid(), name:'Najem', amount:1500, dueDay:10, category:'Najem', repeat:'monthly' },
+      { id:uid(), name:'Prąd', amount:150, dueDay:15, category:'Elektryczność', repeat:'monthly' },
+      { id:uid(), name:'Internet', amount:60, dueDay:9, category:'Internet', repeat:'monthly' },
+      { id:uid(), name:'Telefon', amount:40, dueDay:20, category:'Telefon komórkowy', repeat:'monthly' },
+      { id:uid(), name:'Subskrypcje (np. Netflix, Spotify)', amount:50, dueDay:5, category:'Aplikacje', repeat:'monthly' }
+    ];
   }
 
   function renderSettings(){
